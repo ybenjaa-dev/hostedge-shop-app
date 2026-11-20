@@ -36,7 +36,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
                   {categories.map((c) => <li key={c.slug}><Link href={`/category/${c.slug}`} className="display flex items-center justify-between py-4 text-3xl">{tr(c.name, lang)}</Link></li>)}
                 </ul>
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <Link href="/track" className="caps lx-link">{t("nav.track")}</Link>
+                  <Link href="/track" className="caps lx-link inline-flex min-h-11 items-center">{t("nav.track")}</Link>
                   <LangSwitcher current={lang} langs={s.store.langs} label={t("nav.language")} />
                   <ThemeToggle className="btn btn-ghost btn-sm" />
                 </div>

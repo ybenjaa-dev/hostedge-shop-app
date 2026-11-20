@@ -44,9 +44,9 @@ export default async function Home() {
             <ul className="border-t border-ink">
               {cats.map((c, i) => (
                 <li key={c.id} className="group border-b border-line">
-                  <Link href={`/category/${c.slug}`} className="flex items-center justify-between gap-4 py-5 md:py-7">
-                    <span className="label-s num w-10 text-muted">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="display flex-1 text-[2.6rem] transition group-hover:translate-x-2 rtl:group-hover:-translate-x-2 sm:text-7xl">{tr(c.name, lang)}</span>
+                  <Link href={`/category/${c.slug}`} className="flex items-center justify-between gap-3 py-5 sm:gap-4 md:py-7">
+                    <span className="label-s num w-8 shrink-0 text-muted sm:w-10">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="display min-w-0 flex-1 text-[clamp(1.9rem,9.5vw,2.6rem)] [overflow-wrap:anywhere] transition group-hover:translate-x-2 rtl:group-hover:-translate-x-2 sm:text-7xl">{tr(c.name, lang)}</span>
                     <span className="hidden size-20 shrink-0 overflow-hidden bg-sunken opacity-0 transition group-hover:opacity-100 md:block">{c.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(c.image, "md")} alt="" loading="lazy" className="size-full object-cover" />}</span>
                     <span className="label-s num text-muted">{c.count}</span><Arrow className="size-5 transition group-hover:translate-x-1" />
                   </Link>

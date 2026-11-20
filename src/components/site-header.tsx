@@ -49,7 +49,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
         <div className="mx-auto flex max-w-[84rem] items-center gap-3 px-3 py-2.5 md:gap-6">
           <details className="relative md:hidden">
             <summary aria-label={t("nav.menu")} className="btn btn-outline btn-sm list-none !px-2 [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
-            <nav className="absolute start-0 top-full z-50 mt-2 w-72 border border-rule bg-surface shadow-lg" aria-label={t("nav.menu")}>
+            <nav className="absolute start-0 top-full z-50 mt-2 max-h-[calc(100dvh-8rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto border border-rule bg-surface shadow-lg" aria-label={t("nav.menu")}>
               <Link href="/shop" className="block border-b border-line px-4 py-3 font-bold hover:bg-sunken">{t("nav.shop")}</Link>
               {categories.map((c) => <Link key={c.slug} href={`/category/${c.slug}`} className="block border-b border-line px-4 py-3 hover:bg-sunken">{tr(c.name, lang)}</Link>)}
               <Link href="/track" className="block px-4 py-3 hover:bg-sunken">{t("nav.track")}</Link>

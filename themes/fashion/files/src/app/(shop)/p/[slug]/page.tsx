@@ -77,7 +77,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ViewContent id={p.id} value={p.price} currency={s.store.currency} />
       <nav aria-label="Breadcrumb" className="label-s mb-5 text-muted"><Link href="/" className="hover:text-ink">{t("nav.home")}</Link> / {cat && <><Link href={`/category/${cat.slug}`} className="hover:text-ink">{tr(cat.name, lang)}</Link> / </>}<span className="text-ink">{name}</span></nav>
-      <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.3fr_1fr] lg:gap-14">
         <Gallery images={p.images} alt={name} closeLabel={t("cod.close")} />
         <div className="md:sticky md:top-28 md:self-start">
           <h1 className="display text-[clamp(2.2rem,5vw,3.6rem)]">{name}</h1>

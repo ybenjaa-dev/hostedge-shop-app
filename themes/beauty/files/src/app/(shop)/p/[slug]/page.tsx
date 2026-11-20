@@ -74,7 +74,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <nav aria-label="Breadcrumb" className="eyebrow mb-5">
         <Link href="/" className="hover:text-ink">{t("nav.home")}</Link> · {cat && <><Link href={`/category/${cat.slug}`} className="hover:text-ink">{tr(cat.name, lang)}</Link> · </>}<span className="text-ink">{name}</span>
       </nav>
-      <div className="grid gap-8 md:grid-cols-[1.05fr_1fr] lg:gap-16">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="mx-auto w-full max-w-xl md:sticky md:top-28 md:self-start"><Gallery images={p.images} alt={name} closeLabel={t("cod.close")} /></div>
         <div>
           {cat && <p className="eyebrow">{tr(cat.name, lang)}</p>}

@@ -52,7 +52,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
                 <span className="display text-3xl transition group-hover:text-[var(--brand)]">{tr(c.name, lang)}</span>
               </Link>
             ))}
-            <div className="mt-5 flex items-center justify-between gap-3"><Link href="/track" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted"><PackageSearch className="size-4" />{t("nav.track")}</Link><LangSwitcher current={lang} langs={s.store.langs} label={t("nav.language")} /></div>
+            <div className="mt-5 flex items-center justify-between gap-3"><Link href="/track" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted"><PackageSearch className="size-4" />{t("nav.track")}</Link><LangSwitcher current={lang} langs={s.store.langs} label={t("nav.language")} /></div>
           </nav>
         </NavMenu>
 
@@ -68,7 +68,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
               <div className="mx-auto grid max-w-[90rem] animate-fade grid-cols-3 gap-3 p-5 xl:grid-cols-4">{categories.map(tile)}</div>
             </NavMenu>
           )}
-          {categories.slice(0, 3).map((c, i) => <Link key={c.slug} href={`/category/`} className={`nav-link `}>{tr(c.name, lang)}</Link>)}
+          {categories.slice(0, 3).map((c) => <Link key={c.slug} href={`/category/`} className="nav-link">{tr(c.name, lang)}</Link>)}
           <Link href="/track" className="nav-link">{t("nav.track")}</Link>
         </nav>
 

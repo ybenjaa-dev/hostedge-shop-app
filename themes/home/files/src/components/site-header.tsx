@@ -21,7 +21,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
       {ann && <div className="bg-[var(--moss)] px-4 py-2 text-center text-xs font-semibold text-white/90 sm:text-sm">{s.announcement.href ? <Link href={s.announcement.href} className="hover:underline">{ann}</Link> : ann}</div>}
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:h-[4.5rem] sm:px-6">
         <MobileMenu links={links} title={t("home.rooms")} closeLabel={t("cod.close")} openLabel={t("nav.menu")} />
-        <Link href="/" className="heading shrink-0 text-2xl" aria-label={s.store.name}>
+        <Link href="/" className="heading min-w-0 text-2xl" aria-label={s.store.name}>
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt={s.store.name} className="brand-logo h-9 w-auto max-w-44 object-contain" height={36} />
