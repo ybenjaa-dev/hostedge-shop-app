@@ -59,7 +59,8 @@ export async function sendCampaignBatch(messageId: string, limit = PER_RUN): Pro
   const s = await getSettings();
   const iconKey = s.branding.favicon || s.branding.logo;
   const icon = iconKey ? (iconKey.startsWith("/") ? iconKey : `/files/${iconKey}`) : undefined;
-  let ok = 0, bad = 0;
+  let ok = 0, bad = 0, gone = 0;
+  const codes: Record<string, number> = {};
   const now = Date.now();
   for (let i = 0; i < subs.length; i += 15) {
     const chunk = subs.slice(i, i + 15);
@@ -68,13 +69,16 @@ export async function sendCampaignBatch(messageId: string, limit = PER_RUN): Pro
     res.forEach((r, k) => {
       const sub = chunk[k]!;
       if (r.ok) { ok++; stmts.push(db.prepare("UPDATE push_subscriptions SET last_msg = ?, last_sent_at = ?, failures = 0 WHERE id = ?").bind(messageId, now, sub.id)); }
-      else if (r.gone) { bad++; stmts.push(db.prepare("DELETE FROM push_subscriptions WHERE id = ?").bind(sub.id)); }
-      else { bad++; stmts.push(db.prepare("UPDATE push_subscriptions SET last_msg = ?, failures = failures + 1, active = CASE WHEN failures >= 4 THEN 0 ELSE active END WHERE id = ?").bind(messageId, sub.id)); }
+      else if (r.gone) { bad++; gone++; stmts.push(db.prepare("DELETE FROM push_subscriptions WHERE id = ?").bind(sub.id)); }
+      else { bad++; codes[String(r.status)] = (codes[String(r.status)] ?? 0) + 1; stmts.push(db.prepare("UPDATE push_subscriptions SET last_msg = ?, failures = failures + 1, active = CASE WHEN failures >= 4 THEN 0 ELSE active END WHERE id = ?").bind(messageId, sub.id)); }
     });
     if (stmts.length) await db.batch(stmts);
   }
   const left = (await db.prepare(`SELECT COUNT(*) AS n FROM push_subscriptions s WHERE ${where} AND (s.last_msg IS NULL OR s.last_msg != ?)`).bind(...args, messageId).first<{ n: number }>())?.n ?? 0;
-  await db.prepare("UPDATE push_messages SET delivered = delivered + ?, failed = failed + ?, status = ? WHERE id = ?").bind(ok, bad, left ? "sending" : "sent", messageId).run();
+  const prev = await db.prepare("SELECT errors FROM push_messages WHERE id = ?").bind(messageId).first<{ errors: string }>();
+  let merged: Record<string, number> = {}; try { merged = JSON.parse(prev?.errors ?? "{}") as Record<string, number>; } catch { /* start fresh */ }
+  for (const [k, n] of Object.entries(codes)) merged[k] = (merged[k] ?? 0) + n;
+  await db.prepare("UPDATE push_messages SET delivered = delivered + ?, failed = failed + ?, expired = expired + ?, errors = ?, status = ?, completed_at = ? WHERE id = ?").bind(ok, bad, gone, JSON.stringify(merged), left ? "sending" : "sent", left ? null : Date.now(), messageId).run();
   return { sent: ok, failed: bad, remaining: left };
 }
 

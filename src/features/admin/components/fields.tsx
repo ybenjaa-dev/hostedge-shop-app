@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { contrastRatio, onColor, isHex } from "@/lib/color";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { Lang } from "@/lib/i18n-core";
@@ -86,12 +86,13 @@ export async function uploadImage(file: File, opts: { compress?: boolean } = {})
 }
 
 /** Single-image field: choose from the media library (or upload into it); stores the R2 key in a hidden input. */
-export function ImageField({ label, name, value = "", hint }: { label: string; name: string; value?: string; hint?: string; compressImg?: boolean }) {
+export function ImageField({ label, name, value = "", hint, fit, size }: { label: string; name: string; value?: string; hint?: string; compressImg?: boolean; fit?: "contain" | "cover"; size?: string }) {
   const [key, setKey] = useState(value);
+  const input = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <input type="hidden" name={name} value={key} />
-      <MediaImageInput label={label} value={key} onChange={setKey} hint={hint} />
+      <input ref={input} type="hidden" name={name} value={key} />
+      <MediaImageInput label={label} value={key} onChange={(k) => { setKey(k); queueMicrotask(() => input.current?.dispatchEvent(new Event("input", { bubbles: true }))); }} hint={hint} fit={fit} size={size} />
     </div>
   );
 }

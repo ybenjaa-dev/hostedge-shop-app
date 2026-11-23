@@ -1,7 +1,7 @@
 "use server";
 import { refreshCategorySearch } from "@/features/catalog/search";
 import { z } from "zod";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { run, audit, fd, fdI18n, type ActionState } from "@/features/admin/run";
 import { newId, slugify } from "@/lib/id";
@@ -61,5 +61,23 @@ export async function deleteCategory(_p: ActionState, form: FormData): Promise<A
     await audit(user, "category.delete", "category", id, { moved: cnt?.n ?? 0, to: reassign || null });
     refresh();
     return { message: "Category deleted" };
+  });
+}
+
+/** Move a category one step up or down; positions are renumbered 0..n so ties never block a move. */
+export async function moveCategory(id: string, dir: "up" | "down"): Promise<ActionState> {
+  return run("categories.manage", async (user) => {
+    if (dir !== "up" && dir !== "down") return fail("Invalid direction");
+    const db = getDb();
+    const all = await db.select({ id: schema.categories.id }).from(schema.categories).orderBy(asc(schema.categories.position), asc(schema.categories.slug));
+    const i = all.findIndex((c) => c.id === id);
+    const j = dir === "up" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= all.length) return { message: "Already there" };
+    const ids = all.map((c) => c.id);
+    [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    await Promise.all(ids.map((cid, pos) => db.update(schema.categories).set({ position: pos }).where(eq(schema.categories.id, cid))));
+    await audit(user, "category.move", "category", id, { dir });
+    refresh();
+    return { message: "Order updated" };
   });
 }

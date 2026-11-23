@@ -51,19 +51,20 @@ export async function CitiesSection({ s, sp }: { s: Settings; sp: { country?: st
   const pages = Math.max(1, Math.ceil((total?.n ?? 0) / PER));
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2" role="navigation" aria-label="Country">
         {s.store.countries.map((c) => (
           <Link key={c} href={`/admin/settings?tab=cities&country=${c}`} aria-current={c === country ? "true" : undefined}
             className={`btn btn-sm ${c === country ? "btn-primary" : "btn-outline"}`}>{countryByCode(c)?.flag} {countryByCode(c)?.name.en ?? c}</Link>
         ))}
-        <form action="/admin/settings" className="ms-auto flex gap-2" role="search">
+        <form action="/admin/settings" className="flex w-full gap-2 sm:ms-auto sm:w-auto" role="search">
           <input type="hidden" name="tab" value="cities" /><input type="hidden" name="country" value={country} />
-          <input name="q" defaultValue={q} placeholder="Search cities…" aria-label="Search cities" className="field !min-h-9 w-44" />
+          <input name="q" defaultValue={q} placeholder="Search cities…" aria-label="Search cities" className="field !min-h-9 min-w-0 flex-1 sm:w-56 sm:flex-none" />
           <button className="btn btn-outline btn-sm">Search</button>
         </form>
       </div>
 
       <Panel title="Bulk set shipping fee">
+        <p className="mb-3 text-sm text-muted">Set the same shipping fee for a whole region (or every city) in one go. Leave the fee empty to use your default fee. Individual cities can still be edited below.</p>
         <AdminForm action={bulkCityFee} submitLabel="Apply fee" className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="country" value={country} />
           <Field label="Region" htmlFor="bulk-region"><select id="bulk-region" name="region" className="field"><option value="__all">All cities in country</option>{regions.map((r) => <option key={r} value={r}>{r}</option>)}<option value="__none">Cities without a region</option></select></Field>

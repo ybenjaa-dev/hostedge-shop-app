@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { formatPhoneIntl } from "@/lib/phone";
 import { whatsappLink } from "@/lib/phone";
 import { formatMoney } from "@/lib/money";
-import { Badge, Empty, FbItem, FilterBar, PageHeader, Pager } from "@/features/admin/components/ui";
+import { Badge, Empty, FbItem, FilterBar, PageHeader, Pager, Stat } from "@/features/admin/components/ui";
 import { DateRangeField } from "@/features/admin/components/date-picker";
 import { DataTable, Td } from "@/features/settings/components/table";
 import { ActionButton } from "@/features/settings/components/action-button";
@@ -24,7 +24,7 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const s = await getSettings();
-  const { rows, total, counts, cities } = await listAbandoned(sp, page);
+  const { rows, total, counts, cities, openValue, wonValue } = await listAbandoned(sp, page);
   const mayConvert = can(me.role, "orders.confirm");
   const qs = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "page") as [string, string][]);
   const all = ABANDONED_STATUSES.reduce((a, k) => a + (counts[k] ?? 0), 0);
@@ -39,9 +39,18 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
       </Link>
     );
   };
+  const open = (counts.new ?? 0) + (counts.contacted ?? 0);
+  const worked = (counts.converted ?? 0) + (counts.dismissed ?? 0) + (counts.contacted ?? 0);
+  const rate = all - (counts.dismissed ?? 0) > 0 ? Math.round(((counts.converted ?? 0) / (all - (counts.dismissed ?? 0))) * 100) : null;
   return (
     <div>
       <PageHeader title="Abandoned orders" sub="Checkouts where the visitor typed a phone number but did not order. Nothing is ever deleted: follow up, convert, or dismiss." />
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="To follow up" value={counts.new ?? 0} sub="not contacted yet" tone={counts.new ? "danger" : undefined} />
+        <Stat label="Recoverable" value={formatMoney(openValue, s.store.currency)} sub={`${open} open checkout${open === 1 ? "" : "s"}`} />
+        <Stat label="Recovered" value={formatMoney(wonValue, s.store.currency)} sub={`${counts.converted ?? 0} converted`} tone="ok" />
+        <Stat label="Recovery rate" value={rate == null ? "—" : `${rate}%`} sub={worked ? "of checkouts not dismissed" : undefined} />
+      </div>
       <nav className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1" aria-label="Status">
         {tab("", "All", all)}
         {ABANDONED_STATUSES.map((k) => tab(k, STATUS_META[k].label, counts[k] ?? 0))}

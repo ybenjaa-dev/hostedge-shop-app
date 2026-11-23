@@ -3,12 +3,10 @@ import { ArrowLeft } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
-import { AdminForm } from "@/features/admin/components/admin-form";
-import { Field } from "@/features/admin/components/fields";
 import { Badge, PageHeader, Panel } from "@/features/admin/components/ui";
 import { Tabs } from "@/features/settings/components/tabs";
 import { one } from "@/features/settings/lib";
-import { changeOwnPassword } from "@/features/team/actions";
+import { PasswordForm } from "@/features/team/components/password-form";
 import { ProfileForm } from "@/features/team/components/profile-form";
 import { ROLE_INFO } from "@/lib/permissions";
 
@@ -31,11 +29,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </Panel>
       ) : (
         <Panel title="Change my password">
-          <AdminForm action={changeOwnPassword} submitLabel="Update password" resetOnSuccess className="max-w-md space-y-5">
-            <Field label="Current password" htmlFor="pw-cur"><input id="pw-cur" name="current" type="password" required autoComplete="current-password" className="field" /></Field>
-            <Field label="New password" htmlFor="pw-new" hint="At least 8 characters."><input id="pw-new" name="next" type="password" required minLength={8} autoComplete="new-password" className="field" /></Field>
-            <Field label="Confirm new password" htmlFor="pw-conf"><input id="pw-conf" name="confirm" type="password" required minLength={8} autoComplete="new-password" className="field" /></Field>
-          </AdminForm>
+          <PasswordForm />
         </Panel>
       )}
     </div>

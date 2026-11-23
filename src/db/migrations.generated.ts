@@ -176,5 +176,13 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
       "UPDATE `abandoned_orders` SET `status` = 'dismissed' WHERE `recovered` = 1 AND `status` = 'new';",
       "UPDATE `abandoned_orders` SET `last_seen_at` = `updated_at` WHERE `last_seen_at` IS NULL;"
     ]
+  },
+  {
+    "name": "0012_faulty_rage",
+    "statements": [
+      "ALTER TABLE `push_messages` ADD `expired` integer DEFAULT 0 NOT NULL;",
+      "ALTER TABLE `push_messages` ADD `errors` text DEFAULT '{}' NOT NULL;",
+      "ALTER TABLE `push_messages` ADD `completed_at` integer;"
+    ]
   }
 ];

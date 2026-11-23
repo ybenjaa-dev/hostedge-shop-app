@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Truck, Download, Send, Ban, ShieldCheck } from "lucide-react";
+import { Truck, Download, Send, Ban, ShieldCheck, RefreshCw } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
 import { AdminForm } from "@/features/admin/components/admin-form";
 import { Field } from "@/features/admin/components/fields";
 import { DateField } from "@/features/admin/components/date-picker";
@@ -9,12 +10,12 @@ import { addNoteAction, updateStatusAction, editOrderAction, setCarrierFeeAction
 import { sendOneAction, manualTrackingAction } from "../carrier-bridge";
 import { useToast } from "@/components/toast";
 
-export function StatusPanel({ id, allowed, labels, current }: { id: string; allowed: string[]; labels: Record<string, string>; current: string }) {
-  const [to, setTo] = useState(allowed[0] ?? "");
+export function StatusPanel({ id, allowed, labels, current, initial, onDone }: { id: string; allowed: string[]; labels: Record<string, string>; current: string; initial?: string; onDone?: () => void }) {
+  const [to, setTo] = useState(initial && allowed.includes(initial) ? initial : allowed[0] ?? "");
   const router = useRouter();
   if (!allowed.length) return <p className="text-sm text-muted">No further transitions from “{labels[current]}”.</p>;
   return (
-    <AdminForm action={updateStatusAction} submitLabel="Update status" onDone={(s) => s?.ok && router.refresh()}>
+    <AdminForm action={updateStatusAction} submitLabel="Update status" onDone={(s) => { if (s?.ok) { router.refresh(); onDone?.(); } }}>
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="New status">
         {allowed.map((s) => (
@@ -100,5 +101,20 @@ export function BlockPhone({ phone, blocked }: { phone: string; blocked: boolean
       toast(r?.ok ? "success" : "error", r?.ok ? (blocked ? "Phone unblocked" : "Phone blocked") : r?.error ?? "Failed");
       router.refresh();
     })}>{blocked ? <><ShieldCheck className="size-4" />Unblock phone</> : <><Ban className="size-4" />Block phone</>}</button>
+  );
+}
+
+/** Opens the status form in a modal. `next` is the suggested next step, preselected and offered as a one-click primary button. */
+export function StatusModal({ id, number, allowed, labels, current, next }: { id: string; number: string; allowed: string[]; labels: Record<string, string>; current: string; next?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  if (!allowed.length) return null;
+  return (
+    <>
+      {next && <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(next)}><RefreshCw className="size-4" aria-hidden />Mark as {labels[next]}</button>}
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(allowed[0] ?? "")}>Change status</button>
+      <Dialog open={open !== null} onClose={() => setOpen(null)} size="md" title="Change status" sub={`Order #${number} · now “${labels[current] ?? current}”`}>
+        {open !== null && <StatusPanel key={open} id={id} allowed={allowed} labels={labels} current={current} initial={open} onDone={() => setOpen(null)} />}
+      </Dialog>
+    </>
   );
 }

@@ -51,6 +51,9 @@ export async function saveStore(_p: ActionState, form: FormData): Promise<Action
       taxRateBp: Math.round(tax * 100), taxInclusive: form.get("taxInclusive") === "1",
     };
     await saveSettings("store", store);
+    const logo = fd(form, "logo"), favicon = fd(form, "favicon");
+    if (logo.length > 300 || favicon.length > 300) return fail("Image reference is too long");
+    if (logo !== prev.branding.logo || favicon !== prev.branding.favicon) await saveSettings("branding", { ...prev.branding, logo, favicon });
     await audit(user, "settings.store", "settings", "store", { currency: d.currency });
     refresh();
     return { message: prev.store.currency !== d.currency ? "Saved. Existing prices were not converted." : "Store settings saved" };
@@ -62,11 +65,16 @@ export async function saveEngage(_p: ActionState, form: FormData): Promise<Actio
     const cur = (await getSettings()).engage;
     const delay = Math.round(Number(fd(form, "pushDelaySec")));
     const subject = fd(form, "vapidSubject");
+    const seoTitle = fdI18n(form, "seoTitle"), seoDescription = fdI18n(form, "seoDescription"), ogImage = fd(form, "ogImage");
+    if (Object.values(seoTitle).some((t) => t.length > 70)) return fail("SEO title: 70 characters max");
+    if (Object.values(seoDescription).some((t) => t.length > 200)) return fail("SEO description: 200 characters max");
+    if (ogImage.length > 300) return fail("Share image reference is too long");
     if (subject && !/^(mailto:[^\s@]+@[^\s@]+|https:\/\/[^\s]+)$/.test(subject)) return fail("Contact must be mailto:you@example.com or an https:// link.");
     await saveSettings("engage", {
       ...cur, pwa: form.get("pwa") === "1", visitors: form.get("visitors") === "1", push: form.get("push") === "1", langUrls: form.get("langUrls") === "1",
       pushDelaySec: Number.isFinite(delay) ? Math.min(600, Math.max(5, delay)) : cur.pushDelaySec, vapidSubject: subject,
     });
+    await saveSettings("seo", { title: seoTitle, description: seoDescription, ogImage });
     if (form.get("push") === "1") await (await import("@/features/push/server")).getVapid(); // creates the key pair on first use
     await audit(user, "settings.engage", "settings", "engage");
     refresh();

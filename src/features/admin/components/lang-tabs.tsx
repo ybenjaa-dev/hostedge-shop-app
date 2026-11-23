@@ -20,7 +20,7 @@ export function LangTabs({ active, onChange, filled, idPrefix }: { active: Lang;
             const i = ADMIN_LANGS.findIndex((x) => x.id === active);
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); onChange(ADMIN_LANGS[(i + (e.key === "ArrowRight" ? 1 : ADMIN_LANGS.length - 1)) % ADMIN_LANGS.length]!.id); }
           }}
-          className={`inline-flex items-center gap-1.5 rounded-[0.65rem] px-2.5 py-1.5 text-xs font-bold transition ${active === l.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+          className={`inline-flex items-center gap-1.5 rounded-[0.65rem] px-2.5 py-1.5 text-xs font-bold transition max-sm:min-h-10 max-sm:px-3 ${active === l.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
           <Flag lang={l.id} className="h-3.5 w-[1.15rem]" />
           <span className="uppercase">{l.id}</span>
           <span aria-hidden className={`size-1.5 rounded-full ${filled[l.id] ? "bg-ok" : "bg-line"}`} title={filled[l.id] ? "Has content" : "Empty"} />

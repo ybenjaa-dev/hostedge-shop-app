@@ -28,7 +28,7 @@ export async function updateStatusAction(_p: ActionState, form: FormData): Promi
   });
 }
 
-export async function bulkStatusAction(ids: string[], to: string): Promise<{ ok: boolean; done: number; failed: { id: string; error: string }[]; error?: string }> {
+export async function bulkStatusAction(ids: string[], to: string, note?: string): Promise<{ ok: boolean; done: number; failed: { id: string; error: string }[]; error?: string }> {
   const res = await run("orders.view", async (user) => {
     const status = statusSchema.parse(to);
     if (!canSetStatus(user.role, status)) return { ok: false, error: "Your role can’t set this status." };
@@ -36,7 +36,7 @@ export async function bulkStatusAction(ids: string[], to: string): Promise<{ ok:
     let done = 0;
     const failed: { id: string; error: string }[] = [];
     for (const id of list) {
-      const r = await changeOrderStatus(id, status, { id: user.id, name: user.name });
+      const r = await changeOrderStatus(id, status, { id: user.id, name: user.name }, { note: note?.trim().slice(0, 500) || undefined });
       if (r.ok) done++; else failed.push({ id, error: r.error });
     }
     await audit(user, "order.bulk_status", "order", undefined, { to: status, count: done });

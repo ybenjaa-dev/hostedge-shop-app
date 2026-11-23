@@ -10,6 +10,8 @@ import { Badge, Empty, PageHeader } from "@/features/admin/components/ui";
 import { DataTable } from "@/features/settings/components/table";
 import { Drawer } from "@/features/admin/components/drawer";
 import { saveCategory, deleteCategory } from "@/features/catalog-admin/category-actions";
+import { MoveCategory } from "@/features/catalog-admin/components/move-category";
+import Link from "next/link";
 import { DeleteCategory } from "@/features/catalog-admin/components/delete-category";
 
 export const metadata = { title: "Categories" };
@@ -42,20 +44,21 @@ export default async function CategoriesPage() {
   const others = (id: string) => cats.filter((o) => o.id !== id).map((o) => ({ id: o.id, name: tr(o.name, "en") || o.slug }));
   return (
     <div>
-      <PageHeader title="Categories" sub="Group products for navigation and filters."
+      <PageHeader title="Categories" sub={`${cats.length} categor${cats.length === 1 ? "y" : "ies"} · use the arrows to set the order shown on the store`}
         actions={<Drawer trigger={<><Plus className="size-4" aria-hidden />New category</>} triggerClassName="btn btn-primary btn-sm" title="New category" sub="Shown in the menu and as a tile on the home page."><CategoryForm nextPos={cats.length} /></Drawer>} />
       {cats.length === 0 ? <Empty title="No categories yet" hint="Create your first category with the button above." /> : (
-        <DataTable minWidth="40rem" head={["Category", "Slug", { label: "Products", end: true }, "Status", { label: "", end: true, narrow: true }]}>
-          {cats.map((c) => {
+        <DataTable minWidth="44rem" head={[{ label: "Order", narrow: true }, "Category", "Slug", { label: "Products", end: true }, "Status", { label: "", end: true, narrow: true }]}>
+          {cats.map((c, i) => {
             const n = countOf.get(c.id) ?? 0;
             const name = tr(c.name, "en") || tr(c.name, "fr") || c.slug;
             return (
               <tr key={c.id}>
+                <td><MoveCategory id={c.id} name={name} first={i === 0} last={i === cats.length - 1} /></td>
                 <td><div className="flex items-center gap-3">
                   <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-sunken">{c.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(c.image, "thumb")} alt="" className="size-full object-cover" />}</span>
                   <span className="font-semibold">{name}</span></div></td>
                 <td className="text-muted" dir="ltr"><span className="text-start">/{c.slug}</span></td>
-                <td className="num is-end">{n}</td>
+                <td className="num is-end">{n > 0 ? <Link href={`/admin/products?category=${c.id}`} className="font-semibold hover:text-brand hover:underline" title="View these products">{n}</Link> : n}</td>
                 <td>{c.active ? <Badge color="#16a34a">Active</Badge> : <Badge>Hidden</Badge>}</td>
                 <td className="is-end"><Drawer trigger="Edit" title={name} sub={`${n} product${n === 1 ? "" : "s"}`}>
                   <div className="space-y-6"><CategoryForm c={c} />

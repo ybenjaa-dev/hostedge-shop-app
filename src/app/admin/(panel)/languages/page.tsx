@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { allLangMetas, LANGS } from "@/lib/i18n-core";
 import { getLangConfig, pristineKeys } from "@/lib/languages";
-import { PageHeader, Panel, Badge } from "@/features/admin/components/ui";
+import { PageHeader, Panel, Badge, Stat } from "@/features/admin/components/ui";
 import { DataTable, Td } from "@/features/settings/components/table";
 import { ActionButton } from "@/features/settings/components/action-button";
 import { AdminForm } from "@/features/admin/components/admin-form";
@@ -24,6 +24,12 @@ export default async function LanguagesPage() {
     <div>
       <PageHeader title="Languages" sub="Which languages your shop speaks, who sees the switchers, and every text you can translate." />
       <div className="space-y-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Languages" value={metas.length} sub={`${metas.filter((m) => !(LANGS as readonly string[]).includes(m.code)).length} added by you`} />
+          <Stat label="Live in the shop" value={s.store.langs.length} sub={s.store.langs.map((c) => c.toUpperCase()).join(" · ")} />
+          <Stat label="Default" value={s.store.defaultLang.toUpperCase()} sub={metas.find((m) => m.code === s.store.defaultLang)?.native} />
+          <Stat label="Texts to translate" value={total} sub="per added language" />
+        </div>
         <Panel title="Your languages">
           <DataTable minWidth="46rem" head={["Language", "Code", "Texts", "In the shop", "Default", ""]}>
             {metas.map((m) => {
@@ -32,9 +38,17 @@ export default async function LanguagesPage() {
               const builtin = (LANGS as readonly string[]).includes(m.code);
               return (
                 <tr key={m.code}>
-                  <Td><span className="flex items-center gap-2.5"><Flag lang={m.code} /><span><b>{m.native}</b><span className="block text-xs text-muted">{m.name} · {m.dir === "rtl" ? "right to left" : "left to right"}</span></span></span></Td>
+                  <Td><span className="flex items-center gap-2.5"><Flag lang={m.code} /><span><b>{m.native}</b><span className="block text-xs text-muted">{m.name}{m.dir === "rtl" && <span className="ms-1.5 rounded bg-sunken px-1 py-0.5 text-[10px] font-bold uppercase">RTL</span>}</span></span></span></Td>
                   <Td className="font-mono text-xs uppercase">{m.code}</Td>
-                  <Td className="text-sm">{builtin ? <span className="text-muted">{done ? `${done} customised` : "Complete"}</span> : <span className={done >= total ? "font-semibold text-ok" : ""}>{Math.min(100, Math.round((done / total) * 100))}% · {done}/{total}</span>}</Td>
+                  <Td className="text-sm">{builtin ? <span className="text-muted">{done ? `${done} customised` : "Complete"}</span> : (() => {
+                    const pct = Math.min(100, Math.round((done / total) * 100));
+                    return (
+                      <div className="min-w-32">
+                        <div className="flex items-baseline justify-between gap-2"><span className={`num font-bold ${pct >= 100 ? "text-ok" : ""}`}>{pct}%</span><span className="num text-xs text-muted">{done}/{total}</span></div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label={`${m.name} translated`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className={`h-full rounded-full ${pct >= 100 ? "bg-ok" : "bg-brand"}`} style={{ width: `${pct}%` }} /></div>
+                      </div>
+                    );
+                  })()}</Td>
                   <Td><ActionButton action={toggleLanguage} fields={{ code: m.code, on: on ? "0" : "1" }} className={`btn btn-sm ${on ? "btn-primary" : "btn-outline"}`}>{on ? "On" : "Off"}</ActionButton></Td>
                   <Td>{isDef ? <Badge color="#0d9488">Default</Badge> : on ? <ActionButton action={makeDefaultLanguage} fields={{ code: m.code }} confirm={`Make ${m.native} the default language?`}>Make default</ActionButton> : <span className="text-muted">—</span>}</Td>
                   <Td><div className="flex justify-end gap-2"><Link href={`/admin/languages/${m.code}`} className="btn btn-outline btn-sm">{builtin ? "Edit wording" : "Translate"}</Link>

@@ -13,7 +13,8 @@ import { CartButton } from "@/features/checkout/components/cart-button";
 export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang; t: TFn; categories: { slug: string; name: string }[] }) {
   const logo = fileUrl(s.branding.logo);
   const ann = s.announcement.enabled ? tr(s.announcement.text, lang) : "";
-  const phone = s.store.phones.filter(Boolean)[0];
+  const phone = s.header.phone ? s.store.phones.filter(Boolean)[0] : undefined;
+  const hd = s.header;
   const logoEl = logo ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={logo} alt={s.store.name} className="brand-logo h-9 w-auto max-w-44 object-contain sm:h-11" height={44} />
@@ -23,27 +24,27 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
   const searchForm = (idp: string) => (
     <form action="/shop" role="search" className="flex w-full">
       <label className="sr-only" htmlFor={`${idp}-q`}>{t("nav.search")}</label>
-      <select name="category" aria-label={t("shop.category")} className="field hidden !w-56 shrink-0 !rounded-e-none !border-e-0 bg-sunken font-semibold md:block" defaultValue="">
+      {s.header.searchCategories && <select name="category" aria-label={t("shop.category")} className="field hidden !w-56 shrink-0 !rounded-e-none !border-e-0 bg-sunken font-semibold md:block" defaultValue="">
         <option value="">{t("shop.allCategories")}</option>
         {categories.map((c) => <option key={c.slug} value={c.slug}>{tr(c.name, lang)}</option>)}
-      </select>
-      <input id={`${idp}-q`} name="q" type="search" placeholder={t("shop.searchPh")} className="field min-w-0 flex-1 md:!rounded-none" enterKeyHint="search" />
+      </select>}
+      <input id={`${idp}-q`} name="q" type="search" placeholder={t("shop.searchPh")} className={`field min-w-0 flex-1 ${s.header.searchCategories ? "md:!rounded-none" : "md:!rounded-e-none"}`} enterKeyHint="search" />
       <button className="btn btn-primary !rounded-s-none px-4" aria-label={t("common.search")}><Search className="size-5" /></button>
     </form>
   );
   return (
     <header className="sticky top-0 z-40 shadow-sm">
-      <div className="topbar bg-secondary text-[0.8rem] text-white">
+      {hd.utilityBar && <div className="topbar bg-secondary text-[0.8rem] text-white">
         <div className="mx-auto flex h-8 max-w-[84rem] items-center justify-between gap-3 px-3">
           <p className="min-w-0 truncate font-medium">{ann || s.store.name}</p>
           <div className="flex shrink-0 items-center">
             {phone && <a href={`tel:+${phone.replace(/\D/g, "")}`} dir="ltr" className="btn btn-ghost me-1 hidden items-center gap-1.5 sm:inline-flex"><Phone className="size-3.5" />{formatPhoneIntl(phone.replace(/\D/g, ""))}</a>}
-            <Link href="/track" className="btn btn-ghost hidden sm:inline-flex"><PackageSearch className="size-3.5" />{t("nav.track")}</Link>
+            {hd.track && <Link href="/track" className="btn btn-ghost hidden sm:inline-flex"><PackageSearch className="size-3.5" />{t("nav.track")}</Link>}
             <LangSwitcher current={lang} langs={s.store.langs} label={t("nav.language")} />
             <ThemeToggle className="btn btn-ghost" />
           </div>
         </div>
-      </div>
+      </div>}
 
       <div className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[84rem] items-center gap-3 px-3 py-2.5 md:gap-6">
@@ -65,7 +66,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
         <div className="px-3 pb-2.5 md:hidden">{searchForm("m")}</div>
       </div>
 
-      <nav className="hidden bg-secondary/95 text-white md:block" aria-label="Main">
+      {hd.categoryNav && <nav className="hidden bg-secondary/95 text-white md:block" aria-label="Main">
         <div className="mx-auto flex max-w-[84rem] items-stretch px-3">
           <details className="group relative">
             <summary className="flex h-11 cursor-pointer list-none items-center gap-2 bg-brand px-4 text-sm font-extrabold uppercase tracking-wide text-brand-ink [&::-webkit-details-marker]:hidden"><LayoutGrid className="size-4" />{t("shop.allCategories")}<ChevronDown className="size-4 transition group-open:rotate-180" /></summary>
@@ -77,7 +78,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
           <Link href="/shop" className="flex h-11 items-center px-4 text-sm font-bold uppercase hover:bg-white/10">{t("nav.shop")}</Link>
           {categories.slice(0, 6).map((c) => <Link key={c.slug} href={`/category/${c.slug}`} className="flex h-11 items-center px-4 text-sm font-semibold hover:bg-white/10">{tr(c.name, lang)}</Link>)}
         </div>
-      </nav>
+      </nav>}
     </header>
   );
 }

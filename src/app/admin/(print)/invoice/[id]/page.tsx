@@ -10,5 +10,6 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const d = await getOrderFull(id);
   if (!d) notFound();
-  return (<><PrintButton /><OrderDocument o={d.o} items={d.items} s={await getSettings()} kind={sp.type === "slip" ? "slip" : "invoice"} /></>);
+  const kind = sp.type === "slip" ? "slip" : "invoice";
+  return (<><PrintButton back={`/admin/orders/${d.o.id as string}`} kind={kind} switchTo={{ invoice: `/admin/invoice/${id}?type=invoice`, slip: `/admin/invoice/${id}?type=slip` }} /><OrderDocument o={d.o} items={d.items} s={await getSettings()} kind={kind} /></>);
 }

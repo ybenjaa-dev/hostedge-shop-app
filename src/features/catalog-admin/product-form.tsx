@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Images, Loader2, Plus, Sparkles, Star, Tag, ShoppingBasket, Trash2, Upload, Wand2 } from "lucide-react";
 import { RichTextField } from "@/features/admin/components/rich-text-field";
 import { AdminForm } from "@/features/admin/components/admin-form";
@@ -51,6 +51,13 @@ export function ProductForm({ data, categories, storeTemplate = "list", currency
     el.addEventListener("input", on);
     return () => el.removeEventListener("input", on);
   }, []);
+  // images / variants / offers live in React state, so tell the form it changed (drives the "unsaved changes" bar)
+  const syncRef = useRef<HTMLInputElement>(null);
+  const snapshot = JSON.stringify([images, variants, offers, tpl]);
+  const initialSnapshot = useRef(snapshot);
+  useEffect(() => {
+    if (snapshot !== initialSnapshot.current) syncRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [snapshot]);
   const updOffer = (i: number, patch: Partial<Offer>) => setOffers((o) => o.map((x, k) => (k === i ? { ...x, ...patch } : patch.popular ? { ...x, popular: false } : x)));
   const suggest = () => setOffers([2, 3].map((q, i) => ({ qty: q, price: String(Math.round(base * q * (i === 0 ? 0.9 : 0.82))), label: "", popular: i === 0, image: "" })));
 
@@ -85,9 +92,9 @@ export function ProductForm({ data, categories, storeTemplate = "list", currency
   const upd = (i: number, patch: Partial<Var>) => setVariants((v) => v.map((x, k) => (k === i ? { ...x, ...patch } : x)));
 
   return (
-    <AdminForm action={saveProductAction} submitLabel={data.id ? "Save product" : "Create product"} className="space-y-5">
+    <AdminForm action={saveProductAction} submitLabel={data.id ? "Save product" : "Create product"} className="space-y-5" sticky>
       {data.id && <input type="hidden" name="id" value={data.id} />}
-      <input type="hidden" name="images" value={JSON.stringify(images)} />
+      <input ref={syncRef} type="hidden" name="images" value={JSON.stringify(images)} />
       <input type="hidden" name="offers" value={JSON.stringify(offers.filter((o) => o.qty >= 2 && o.price).map((o) => ({ qty: o.qty, price: o.price, label: o.label, popular: o.popular, image: o.image })))} />
       <input type="hidden" name="variants" value={JSON.stringify(variants.map((v) => ({ ...v, price: v.price || null, sku: v.sku || null })))} />
       <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
@@ -110,9 +117,9 @@ export function ProductForm({ data, categories, storeTemplate = "list", currency
                     {i === 0 && <span className="absolute start-1 top-1 rounded bg-brand px-1.5 text-[10px] font-extrabold text-brand-ink">MAIN</span>}
                     {im.key.startsWith("uploads/sample-") && <span className="absolute end-1 top-1 rounded bg-black/70 px-1.5 text-[10px] font-extrabold text-white">PLACEHOLDER</span>}
                     <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 p-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                      <button type="button" aria-label="Move earlier" className="grid size-7 place-items-center rounded text-white hover:bg-white/20" onClick={() => move(i, i - 1)}><ArrowLeft className="size-4 rtl:rotate-180" /></button>
-                      <button type="button" aria-label="Remove image" className="grid size-7 place-items-center rounded text-white hover:bg-red-500" onClick={() => setImages(images.filter((_, k) => k !== i))}><Trash2 className="size-4" /></button>
-                      <button type="button" aria-label="Move later" className="grid size-7 place-items-center rounded text-white hover:bg-white/20" onClick={() => move(i, i + 1)}><ArrowRight className="size-4 rtl:rotate-180" /></button>
+                      <button type="button" aria-label="Move earlier" className="grid size-7 max-sm:size-9 place-items-center rounded text-white hover:bg-white/20" onClick={() => move(i, i - 1)}><ArrowLeft className="size-4 rtl:rotate-180" /></button>
+                      <button type="button" aria-label="Remove image" className="grid size-7 max-sm:size-9 place-items-center rounded text-white hover:bg-red-500" onClick={() => setImages(images.filter((_, k) => k !== i))}><Trash2 className="size-4" /></button>
+                      <button type="button" aria-label="Move later" className="grid size-7 max-sm:size-9 place-items-center rounded text-white hover:bg-white/20" onClick={() => move(i, i + 1)}><ArrowRight className="size-4 rtl:rotate-180" /></button>
                     </div>
                   </li>
                 ))}

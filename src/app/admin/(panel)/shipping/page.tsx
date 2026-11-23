@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePerm } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { toMajorString } from "@/lib/money";
-import { PageHeader, Panel, Empty } from "@/features/admin/components/ui";
+import { PageHeader, Panel, Empty, Stat } from "@/features/admin/components/ui";
 import { ADAPTERS } from "@/features/shipping/registry";
 import { getPublicCredentialState } from "@/features/shipping/credentials";
 import { listCarriers } from "@/features/shipping/service";
@@ -38,7 +38,20 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Shipping" sub="Carriers, city mapping, fees and COD availability." />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {owner && country && (
+        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Carriers on" value={`${enabled.length} / ${carriers.length}`} />
+          <Stat label={`Cities (${country})`} value={cityRows.length} />
+          <Stat label="COD unavailable" value={cityRows.filter((c) => !c.codAvailable).length} tone={cityRows.some((c) => !c.codAvailable) ? "danger" : undefined} sub="cities where customers can't pay on delivery" />
+          <Stat label="Custom fees" value={cityRows.filter((c) => c.fee != null || c.freeAbove != null).length} sub="cities that override the store default" />
+        </div>
+      )}
+      {owner && (
+        <nav aria-label="On this page" className="mb-5 flex flex-wrap gap-2 text-sm font-bold">
+          {[["#carriers", `Carriers (${enabled.length}/${carriers.length} on)`], ["#cities", "City fees & COD"], ["#mapping", "Carrier city mapping"]].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-line bg-surface px-3 py-1.5 hover:border-ink/40">{l}</a>)}
+        </nav>
+      )}
+      <div id="carriers" className="grid scroll-mt-24 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => <CarrierCard key={c.id} {...c} owner={owner} />)}
       </div>
 
@@ -49,7 +62,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
               {countries.map((c) => <Link key={c} href={q({ country: c })} className={`btn btn-sm ${c === country ? "btn-primary" : "btn-outline"}`}>{c}</Link>)}
             </nav>
           )}
-          <Panel title={`Cities: fees and COD (${country})`}>
+          <Panel title={`Cities: fees and COD (${country})`} id="cities">
             {cityRows.length ? (
               <CitiesEditor
                 country={country}
@@ -59,7 +72,7 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
               />
             ) : <Empty title="No cities for this country yet" />}
           </Panel>
-          <Panel title="Carrier city mapping">
+          <Panel title="Carrier city mapping" id="mapping">
             {mapCarrier ? (
               <div className="space-y-4">
                 <nav aria-label="Carrier" className="flex flex-wrap gap-2">

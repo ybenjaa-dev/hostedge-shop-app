@@ -28,6 +28,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   ]);
   const done = c.deliveredCount + c.returnedCount;
   const rate = done > 0 ? Math.round((c.deliveredCount / done) * 100) : null;
+  const aov = c.ordersCount > 0 ? Math.round(c.totalSpent / c.ordersCount) : null;
+  const fmtDate = (t: number | null) => (t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
+  const byStatus = orders.reduce<Record<string, number>>((m, o) => { m[o.status] = (m[o.status] ?? 0) + 1; return m; }, {});
   return (
     <div>
       <Link href="/admin/customers" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />Customers</Link>
@@ -39,11 +42,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           : <ActionButton action={blockPhone} fields={{ phone: c.phone, reason: "Blocked from customer page" }} confirm="Block this number? It will no longer be able to place orders." className="btn btn-danger btn-sm">Block number</ActionButton>}
       </>} />
       {block && <p role="status" className="mb-4 rounded-lg bg-danger/10 p-3 text-sm font-medium text-danger">This number is blocked{block.reason ? `: ${block.reason}` : ""}.</p>}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Orders" value={c.ordersCount} /><Stat label="Delivered" value={c.deliveredCount} tone="ok" />
-        <Stat label="Returned" value={c.returnedCount} tone={c.returnedCount ? "danger" : undefined} />
-        <Stat label="Delivery rate" value={rate == null ? "—" : `${rate}%`} /><Stat label="Spent" value={formatMoney(c.totalSpent, s.store.currency)} />
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Orders" value={c.ordersCount} sub={`Customer since ${fmtDate(c.createdAt)}`} /><Stat label="Delivered" value={c.deliveredCount} tone="ok" />
+        <Stat label="Returned" value={c.returnedCount} tone={c.returnedCount ? "danger" : undefined} sub={rate == null ? undefined : `${rate}% delivery rate`} />
+        <Stat label="Spent" value={formatMoney(c.totalSpent, s.store.currency)} sub={aov == null ? undefined : `${formatMoney(aov, s.store.currency)} per order`} />
       </div>
+      <p className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+        <span>Last order: <b className="text-ink">{fmtDate(c.lastOrderAt)}</b></span>
+        {Object.entries(byStatus).map(([k, n]) => { const st = statusInfo(s, k, "en"); return <Badge key={k} color={st.color}>{st.label} · {n}</Badge>; })}
+      </p>
       <Panel title="Order history">
         {orders.length === 0 ? <Empty title="No orders" /> : (
           <DataTable head={["Order", "Date", "Status", "City", "Total"]}>

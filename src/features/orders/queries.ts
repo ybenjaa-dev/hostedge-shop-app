@@ -2,7 +2,10 @@ import "server-only";
 import { getEnv } from "@/lib/env";
 import { ensureSchema } from "@/db/ensure-schema";
 
-export type OrderFilters = { status?: string; city?: string; carrier?: string; from?: string; to?: string; q?: string; page?: number; perPage?: number };
+import { SORT_SQL, type OrderSort } from "./sort";
+export { parseSort, ORDER_SORTS, type OrderSort } from "./sort";
+
+export type OrderFilters = { status?: string; city?: string; carrier?: string; from?: string; to?: string; q?: string; page?: number; perPage?: number; sort?: OrderSort };
 
 export type OrderListRow = {
   id: string; number: string; status: string; name: string; phone: string; city: string; total: number; currency: string;
@@ -33,7 +36,7 @@ export function buildWhere(f: OrderFilters) {
   return { where: w.length ? `WHERE ${w.join(" AND ")}` : "", args: a };
 }
 
-export async function listOrders(f: OrderFilters): Promise<{ rows: OrderListRow[]; total: number; perPage: number; page: number }> {
+export async function listOrders(f: OrderFilters): Promise<{ rows: OrderListRow[]; total: number; sumTotal: number; perPage: number; page: number }> {
   await ensureSchema();
   const perPage = f.perPage ?? 25;
   const page = Math.max(1, f.page ?? 1);
@@ -41,10 +44,10 @@ export async function listOrders(f: OrderFilters): Promise<{ rows: OrderListRow[
   const db = getEnv().DB;
   const [rows, cnt] = await db.batch([
     db.prepare(`SELECT o.id, o.number, o.status, o.name, o.phone, o.city, o.total, o.currency, o.carrier_id AS carrierId, o.tracking_number AS trackingNumber, o.attempts, o.created_at AS createdAt, o.shipment_error AS shipmentError,
-      (SELECT COALESCE(SUM(qty),0) FROM order_items i WHERE i.order_id = o.id) AS itemsCount FROM orders o ${where} ORDER BY o.created_at DESC LIMIT ? OFFSET ?`).bind(...args, perPage, (page - 1) * perPage),
-    db.prepare(`SELECT COUNT(*) AS n FROM orders o ${where}`).bind(...args),
+      (SELECT COALESCE(SUM(qty),0) FROM order_items i WHERE i.order_id = o.id) AS itemsCount FROM orders o ${where} ORDER BY ${SORT_SQL[f.sort ?? "newest"]} LIMIT ? OFFSET ?`).bind(...args, perPage, (page - 1) * perPage),
+    db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(o.total),0) AS sum FROM orders o ${where}`).bind(...args),
   ]);
-  return { rows: rows!.results as unknown as OrderListRow[], total: (cnt!.results as { n: number }[])[0]?.n ?? 0, perPage, page };
+  return { rows: rows!.results as unknown as OrderListRow[], total: (cnt!.results as { n: number }[])[0]?.n ?? 0, sumTotal: (cnt!.results as { sum: number }[])[0]?.sum ?? 0, perPage, page };
 }
 
 export async function statusCounts(): Promise<Record<string, number>> {

@@ -148,7 +148,7 @@ export function MediaLibrary({ mode, multiple = false, initial, onConfirm, onCan
                       <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-5 text-start text-[11px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">{it.name}</span>
                     </button>
                     <button type="button" onClick={() => toggle(it)} aria-label={on ? `Deselect ${it.name}` : `Select ${it.name}`} aria-pressed={on}
-                      className={`absolute start-1.5 top-1.5 grid size-6 place-items-center rounded-full border-2 transition ${on ? "border-brand bg-brand text-brand-ink" : "border-white/90 bg-black/30 text-transparent opacity-0 hover:text-white group-hover:opacity-100 focus-visible:opacity-100"}`}>
+                      className={`absolute start-1.5 top-1.5 grid size-6 max-sm:size-8 place-items-center rounded-full border-2 transition ${on ? "border-brand bg-brand text-brand-ink" : "border-white/90 bg-black/30 text-transparent opacity-0 hover:text-white group-hover:opacity-100 focus-visible:opacity-100"}`}>
                       <Check className="size-3.5" strokeWidth={3.5} aria-hidden />
                     </button>
                   </li>

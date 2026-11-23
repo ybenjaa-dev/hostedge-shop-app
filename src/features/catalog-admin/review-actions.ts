@@ -52,3 +52,12 @@ export async function addReview(_p: ActionState, form: FormData): Promise<Action
     return { message: "Review added" };
   });
 }
+
+export async function approveAllPendingReviews(_p: ActionState, _form: FormData): Promise<ActionState> {
+  return run("reviews.moderate", async (user) => {
+    const rows = await getDb().update(schema.reviews).set({ status: "approved" }).where(eq(schema.reviews.status, "pending")).returning({ id: schema.reviews.id });
+    await audit(user, "review.approve_all", "review", String(rows.length));
+    refresh();
+    return { message: rows.length ? `${rows.length} review${rows.length === 1 ? "" : "s"} approved` : "Nothing to approve" };
+  });
+}

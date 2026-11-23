@@ -13,9 +13,10 @@ import { formatMoney, toMajorString } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import { fileUrl } from "@/lib/storage";
 import { Badge, Panel, PageHeader } from "@/features/admin/components/ui";
-import { StatusPanel, NoteForm, EditOrderForm, CarrierPanel, BlockPhone } from "@/features/orders/components/order-panels";
+import { StatusModal, NoteForm, EditOrderForm, CarrierPanel, BlockPhone } from "@/features/orders/components/order-panels";
 import { listCarriers } from "@/features/shipping/service";
 import { getEnv } from "@/lib/env";
+import { CopyButton } from "@/features/orders/components/copy-button";
 
 export const metadata = { title: "Order" };
 
@@ -42,6 +43,8 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const deliveredMsg = fill(tr(s.templates.delivered, lang), vars);
   const carriers = (await listCarriers().catch(() => [])).filter((c) => c.enabled);
   const cityRow = o.city_id ? await getEnv().DB.prepare("SELECT default_carrier FROM cities WHERE id = ?").bind(o.city_id).first<{ default_carrier: string | null }>() : null;
+  const allowed = mayStatus(TRANSITIONS[status] ?? []);
+  const next = ["confirmed", "ready_to_ship", "shipped", "out_for_delivery", "delivered"].find((x) => allowed.includes(x));
   const risky = prior.returned > 0 || blocked || (prior.n > 0 && prior.delivered === 0);
 
   const converted = (await searchParams).converted === "1";
@@ -54,6 +57,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         sub={`Placed ${new Date(o.created_at as number).toLocaleString("en-GB")} · ${o.source ?? "storefront"}`}
         actions={<>
           <Badge color={info.color}>{info.label}</Badge>
+          <StatusModal id={o.id as string} number={o.number as string} allowed={allowed} labels={labels} current={status} next={next} />
           <Link target="_blank" href={`/admin/invoice/${o.id}?type=invoice`} className="btn btn-outline btn-sm"><FileText className="size-4" />Invoice</Link>
           <Link target="_blank" href={`/admin/invoice/${o.id}?type=slip`} className="btn btn-outline btn-sm"><Printer className="size-4" />Packing slip</Link>
         </>}
@@ -68,11 +72,11 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <Panel title="Items">
             <ul className="divide-y divide-line">
               {items.map((i) => (
-                <li key={i.id} className="flex items-center gap-3 py-3">
+                <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {i.image ? <img src={fileUrl(i.image)} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-sunken" />}
-                  <div className="min-w-0 flex-1"><p className="font-semibold">{tr(i.name, "en")}</p><p className="text-xs text-muted">{[i.variant_name, i.sku].filter(Boolean).join(" · ")}</p></div>
-                  <p className="num text-sm text-muted">{i.qty} × {fmt(i.price)}</p>
+                  <div className="min-w-0 flex-1 basis-40"><p className="font-semibold">{tr(i.name, "en")}</p><p className="text-xs text-muted">{[i.variant_name, i.sku].filter(Boolean).join(" · ")}</p></div>
+                  <p className="num ms-auto text-sm text-muted">{i.qty} × {fmt(i.price)}</p>
                   <p className="num w-24 text-end font-bold">{fmt(i.price * i.qty)}</p>
                 </li>
               ))}
@@ -87,7 +91,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           </Panel>
 
           <Panel title="Status">
-            {mayStatus(TRANSITIONS[status] ?? []).length > 0 ? <StatusPanel id={o.id as string} allowed={mayStatus(TRANSITIONS[status] ?? [])} labels={labels} current={status} /> : <p className="text-sm text-muted">Your role can’t change the status of this order.</p>}
+            <div className="flex flex-wrap items-center gap-3"><Badge color={info.color}>{info.label}</Badge><span className="text-sm text-muted">{allowed.length ? "Use “Change status” at the top to move this order forward." : "Your role can’t change the status of this order."}</span></div>
             {status === "postponed" && o.postpone_until && <p className="mt-3 text-sm text-muted">Postponed until {new Date(o.postpone_until as number).toLocaleString("en-GB")}</p>}
             {(o.attempts as number) > 0 && <p className="mt-3 text-sm font-semibold">No-answer attempts: <span className="num">{o.attempts as number}</span></p>}
           </Panel>
@@ -103,8 +107,8 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         <div className="space-y-5">
           <Panel title="Customer">
             <p className="text-lg font-bold">{o.name as string}</p>
-            <p dir="ltr" className="num text-start text-muted">+{o.phone as string}</p>
-            <p className="mt-3 text-sm">{o.address as string}</p>
+            <p className="flex items-center gap-1 text-muted"><span dir="ltr" className="num">+{o.phone as string}</span><CopyButton value={`+${o.phone as string}`} label="phone" /></p>
+            <p className="mt-3 flex items-start gap-1 text-sm"><span className="min-w-0 flex-1">{o.address as string}</span><CopyButton value={`${o.name as string}, ${o.address as string}, ${o.city as string}, ${o.country as string}`} label="address" /></p>
             <p className="text-sm font-semibold">{o.city as string}, {o.country as string}</p>
             {o.notes && <p className="mt-3 rounded-lg bg-sunken p-3 text-sm">“{o.notes as string}”</p>}
             <p className="mt-3 text-xs text-muted">Earlier orders: {prior.n} · delivered {prior.delivered} · returned {prior.returned}</p>
@@ -126,7 +130,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <Link href={`/admin/visitors/${vis.id}`} className="mt-3 inline-block text-sm font-semibold text-brand underline">Open visitor profile</Link>
           </Panel>}
           {(can(me.role, "orders.fulfil") || !!o.tracking_number) && <Panel title="Shipping">
-            {o.tracking_number && <p className="mb-3 text-sm">Carrier <b className="capitalize">{o.carrier_id as string}</b> · <span dir="ltr" className="num font-bold">{o.tracking_number as string}</span>{o.label_key ? <> · <a className="font-semibold text-brand underline" href={`/api/carriers/labels/${o.number}`}>Label PDF</a></> : null}</p>}
+            {o.tracking_number && <p className="mb-3 text-sm">Carrier <b className="capitalize">{o.carrier_id as string}</b> · <span dir="ltr" className="num font-bold">{o.tracking_number as string}</span><CopyButton value={o.tracking_number as string} label="tracking number" />{o.label_key ? <> · <a className="font-semibold text-brand underline" href={`/api/carriers/labels/${o.number}`}>Label PDF</a></> : null}</p>}
             {can(me.role, "orders.fulfil") && <CarrierPanel orderId={o.id as string} status={status} carrierId={o.carrier_id as string | null} tracking={o.tracking_number as string | null} error={o.shipment_error as string | null} carriers={carriers.map((c) => ({ id: c.id, name: c.name, hasApi: c.hasApi }))} defaultCarrier={cityRow?.default_carrier ?? null} feeMajor={toMajorString(o.carrier_fee as number, cur)} />}
           </Panel>}
         </div>

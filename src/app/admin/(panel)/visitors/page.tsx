@@ -9,6 +9,7 @@ import { formatPhoneIntl } from "@/lib/phone";
 
 export const metadata = { title: "Visitors" };
 const PER = 30;
+const SORTS: Record<string, [string, string]> = { recent: ["Last seen", "v.last_seen DESC"], visits: ["Most visits", "v.visits DESC, v.last_seen DESC"], pages: ["Most pages viewed", "v.page_views DESC, v.last_seen DESC"], orders: ["Most orders", "v.orders DESC, v.last_seen DESC"], newest: ["Newest", "v.first_seen DESC"] };
 type Row = { id: string; fp: string | null; country: string | null; city: string | null; browser: string | null; os: string | null; device: string | null; visits: number; pageViews: number; orders: number; push: number; lastSeen: number; phone: string | null; blocked: number };
 
 export default async function VisitorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -16,7 +17,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
   await ensureSchema();
   const sp = await searchParams;
   const db = getEnv().DB;
-  const q = one(sp.q).trim().slice(0, 60), country = one(sp.country).toUpperCase().slice(0, 2), device = one(sp.device), push = one(sp.push), conv = one(sp.conv);
+  const q = one(sp.q).trim().slice(0, 60), country = one(sp.country).toUpperCase().slice(0, 2), device = one(sp.device), push = one(sp.push), conv = one(sp.conv), sort = one(sp.sort) in SORTS ? one(sp.sort) : "recent";
   const page = pageNum(sp.page);
   const w: string[] = ["1=1"]; const a: unknown[] = [];
   if (q) { w.push("(v.ip LIKE ? OR v.city LIKE ? OR v.phone LIKE ? OR v.fp LIKE ? OR v.id = ?)"); a.push(`%${q}%`, `%${q}%`, `%${q.replace(/\D/g, "") || "—"}%`, `${q}%`, q); }
@@ -27,7 +28,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
   const where = w.join(" AND ");
   const [rows, total, stats, countries] = await db.batch([
     db.prepare(`SELECT v.id, v.fp, v.country, v.city, v.browser, v.os, v.device, v.visits, v.page_views AS pageViews, v.orders, v.push, v.last_seen AS lastSeen, v.phone,
-        ((SELECT 1 FROM blocked_signals s WHERE s.visitor_id = v.id LIMIT 1) OR (SELECT 1 FROM blocked_fingerprints b WHERE b.fp = v.fp)) AS blocked FROM visitors v WHERE ${where} ORDER BY v.last_seen DESC LIMIT ? OFFSET ?`).bind(...a, PER, (page - 1) * PER),
+        ((SELECT 1 FROM blocked_signals s WHERE s.visitor_id = v.id LIMIT 1) OR (SELECT 1 FROM blocked_fingerprints b WHERE b.fp = v.fp)) AS blocked FROM visitors v WHERE ${where} ORDER BY ${SORTS[sort]![1]} LIMIT ? OFFSET ?`).bind(...a, PER, (page - 1) * PER),
     db.prepare(`SELECT COUNT(*) AS n FROM visitors v WHERE ${where}`).bind(...a),
     db.prepare("SELECT COUNT(*) AS n, SUM(push) AS push, SUM(orders > 0) AS buyers, SUM(last_seen > ?) AS today FROM visitors").bind(Date.now() - 864e5),
     db.prepare("SELECT DISTINCT country AS v FROM visitors WHERE country IS NOT NULL ORDER BY 1 LIMIT 80"),
@@ -41,12 +42,13 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Visitors" value={String(st.n)} /><Stat label="Active in 24 h" value={String(st.today ?? 0)} /><Stat label="Ordered" value={String(st.buyers ?? 0)} /><Stat label="Push subscribers" value={String(st.push ?? 0)} />
       </div>
-      <FilterBar actions={<><button className="btn btn-primary">Filter</button>{(q || country || device || push || conv) && <Link href="/admin/visitors" className="btn btn-outline">Clear</Link>}</>}>
+      <FilterBar actions={<><button className="btn btn-primary">Filter</button>{(q || country || device || push || conv || sort !== "recent") && <Link href="/admin/visitors" className="btn btn-outline">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={q} placeholder="IP, city, phone, device id…" aria-label="Search visitors" className="field" /></FbItem>
         <FbItem><select name="country" defaultValue={country} className="field" aria-label="Country"><option value="">All countries</option>{(countries!.results as { v: string }[]).map((c) => <option key={c.v} value={c.v}>{flag(c.v)} {c.v}</option>)}</select></FbItem>
         <FbItem><select name="device" defaultValue={device} className="field" aria-label="Device"><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select></FbItem>
         <FbItem><select name="conv" defaultValue={conv} className="field" aria-label="Orders"><option value="">Ordered or not</option><option value="1">Ordered</option><option value="0">Never ordered</option></select></FbItem>
         <FbItem><select name="push" defaultValue={push} className="field" aria-label="Push"><option value="">Push or not</option><option value="1">Push on</option></select></FbItem>
+        <FbItem><select name="sort" defaultValue={sort} className="field" aria-label="Sort by">{Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select></FbItem>
       </FilterBar>
       {n === 0 ? <Empty title="No visitors yet" hint="Visitors appear here once they accept the privacy notice on the shop." /> : (
         <DataTable minWidth="52rem" head={["Visitor", "Location", "Device", "Visits", "Orders", "Push", "Last seen"]}>
@@ -63,7 +65,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
           ))}
         </DataTable>
       )}
-      <Pager page={page} pages={Math.max(1, Math.ceil(n / PER))} base="/admin/visitors" params={{ q, country, device, push, conv }} />
+      <Pager page={page} pages={Math.max(1, Math.ceil(n / PER))} base="/admin/visitors" params={{ q, country, device, push, conv, sort: sort === "recent" ? "" : sort }} />
     </div>
   );
 }

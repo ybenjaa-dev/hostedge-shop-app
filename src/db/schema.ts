@@ -539,6 +539,11 @@ export const pushMessages = sqliteTable(
     delivered: integer("delivered").notNull().default(0),
     failed: integer("failed").notNull().default(0),
     clicks: integer("clicks").notNull().default(0),
+    /** Failures where the browser's subscription was dead (404/410) and got removed. */
+    expired: integer("expired").notNull().default(0),
+    /** JSON: push-service HTTP status → count for failures that were not "gone" (0 = network error). */
+    errors: text("errors").notNull().default("{}"),
+    completedAt: integer("completed_at"),
     createdBy: text("created_by"),
     createdAt: ts("created_at"),
   },

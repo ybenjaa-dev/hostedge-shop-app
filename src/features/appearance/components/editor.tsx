@@ -1,7 +1,8 @@
 "use client";
 import { useDirOf } from "@/components/lang-context";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff, Monitor, MousePointerClick, Plus, Smartphone, Tablet, Trash2, AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff, Monitor, MousePointerClick, Plus, Smartphone, Tablet, Trash2, AlertTriangle, CheckCircle2, RotateCcw, Palette, PanelTop, Megaphone, ImageIcon, LayoutGrid, ListOrdered, ShieldCheck, PanelBottom } from "lucide-react";
+import { DICT, type DictKey } from "@/lib/dict";
 import { AdminForm } from "@/features/admin/components/admin-form";
 import { MediaImageInput } from "@/features/media/image-input";
 import { Panel } from "@/features/admin/components/ui";
@@ -11,28 +12,32 @@ import { BACKGROUND, CASE, DEFAULT_EXTRA, ROUNDNESS, TEXT_SIZE, WIDTH, type Extr
 import { FontPicker } from "./font-picker";
 import Link from "next/link";
 import type { I18n, Lang } from "@/lib/i18n-core";
-import type { HeroSlide, HomeSection, Settings, TrustBadge } from "@/lib/settings";
+import type { FooterLink, HeroSlide, HomeSection, HowStep, TitledSection, TrustBadge } from "@/lib/settings";
 import { saveAppearance } from "../actions";
 import { FONT_PAIRS, PALETTES } from "../presets";
-import { StorePreview, type AppearanceState, type Device } from "./preview";
+import { StorePreview, type AppearanceState, type Device, type PreviewData } from "./preview";
 import { SubmitButton } from "@/components/ui/submit";
 import { useAdminLangs, LangTabs } from "@/features/admin/components/lang-tabs";
 
-const TABS = [["branding", "Branding"], ["hero", "Hero"], ["home", "Homepage"], ["announcement", "Announcement"], ["footer", "Footer"], ["trust", "Trust badges"]] as const;
+const TABS = [["branding", "Branding", Palette], ["header", "Header", PanelTop], ["announcement", "Announce", Megaphone], ["hero", "Hero", ImageIcon], ["home", "Homepage", LayoutGrid], ["how", "How it works", ListOrdered], ["trust", "Trust", ShieldCheck], ["footer", "Footer", PanelBottom]] as const;
 type TabId = (typeof TABS)[number][0];
 const SECTION_NAME: Record<HomeSection["id"], string> = { hero: "Hero slider", trust: "Trust badges", categories: "Categories", featured: "Featured products", banner: "Promo banner", bestsellers: "Best sellers", reviews: "Customer reviews" };
+const TITLED: [TitledSection, string, DictKey][] = [["categories", "Categories", "home.categories"], ["featured", "Featured products", "home.featured"], ["bestsellers", "Best sellers", "home.bestsellers"], ["reviews", "Customer reviews", "home.reviews"]];
+const SOCIALS: [keyof AppearanceState["social"], string, string][] = [["instagram", "Instagram", "https://instagram.com/…"], ["facebook", "Facebook", "https://facebook.com/…"], ["tiktok", "TikTok", "https://tiktok.com/@…"], ["snapchat", "Snapchat", "https://snapchat.com/add/…"], ["youtube", "YouTube", "https://youtube.com/@…"], ["x", "X (Twitter)", "https://x.com/…"], ["whatsappChannel", "WhatsApp channel", "https://whatsapp.com/channel/…"]];
+/** Built-in wording for a dictionary key, shown as the placeholder of a custom text field. */
+const dflt = (key: DictKey) => (l: Lang) => (DICT[l in DICT ? l : "en"] ?? DICT.en)[key] ?? "";
 const ICON_OPTIONS: TrustBadge["icon"][] = ["cod", "returns", "delivery", "secure", "support", "quality"];
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "fr", setLang: () => {} });
 
 /** One translated text field: a language tab bar (shared with the live preview) and the field for the chosen language. */
-function LangInputs({ label, value, onChange, textarea, rows = 2, max }: { label: string; value: I18n; onChange: (v: I18n) => void; textarea?: boolean; rows?: number; max?: number }) {
+function LangInputs({ label, value, onChange, textarea, rows = 2, max, ph }: { label: string; value: I18n; onChange: (v: I18n) => void; textarea?: boolean; rows?: number; max?: number; ph?: (l: Lang) => string }) {
   const { lang, setLang } = useContext(LangCtx);
   const id = useId();
   const ADMIN_LANGS = useAdminLangs();
   const dir = useDirOf(lang);
   const filled = Object.fromEntries(ADMIN_LANGS.map((l) => [l.id, !!value[l.id]?.trim()])) as Record<Lang, boolean>;
-  const props = { value: value[lang] ?? "", maxLength: max, dir, lang, className: "field", "aria-label": `${label} (${lang})`, onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }) };
+  const props = { value: value[lang] ?? "", maxLength: max, placeholder: ph?.(lang), dir, lang, className: "field", "aria-label": `${label} (${lang})`, onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }) };
   return (
     <fieldset>
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2"><legend className="label !mb-0">{label}</legend><LangTabs active={lang} onChange={setLang} filled={filled} idPrefix={id} /></div>
@@ -79,42 +84,33 @@ function Choice<T extends string>({ label, value, onChange, options, names }: { 
   );
 }
 
-/** Draws the page at the real width of the chosen device and shrinks it to fit the space, so desktop looks like desktop. */
-function FitFrame({ width, children, onBackground }: { width: number; children: ReactNode; onBackground: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [avail, setAvail] = useState(0);
-  useEffect(() => {
-    const el = box.current; if (!el) return;
-    const ro = new ResizeObserver(([e]) => setAvail(e!.contentRect.width));
-    ro.observe(el); setAvail(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-  const scale = avail ? Math.min(1, (avail - 32) / width) : 1;
+function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div ref={box} className="min-h-0 flex-1 overflow-auto p-4" onClick={onBackground}>
-      <div className="mx-auto" style={{ width: width * scale }}>
-        <div style={{ width, zoom: scale }}>{children}</div>
-      </div>
-    </div>
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-sunken">
+      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="min-w-0"><span className="block font-semibold">{label}</span>{hint && <span className="block text-xs text-muted">{hint}</span>}</span>
+    </label>
   );
 }
 
 const IconBtn = ({ label, onClick, disabled, children, danger }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode; danger?: boolean }) => (
   <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} className={`btn btn-ghost btn-sm !min-h-10 !w-10 !p-0 ${danger ? "text-danger" : ""}`}>{children}</button>
 );
+/** JSON with sorted keys, so a saved value that comes back with its keys in another order does not count as a change. */
+const stable = (x: unknown): string => JSON.stringify(x, (_, val: unknown) => (val && typeof val === "object" && !Array.isArray(val) ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => a.localeCompare(b))) : val));
 function move<T>(arr: T[], i: number, d: -1 | 1): T[] {
   const j = i + d; if (j < 0 || j >= arr.length) return arr;
   const c = [...arr]; [c[i], c[j]] = [c[j]!, c[i]!]; return c;
 }
 
-export function AppearanceEditor({ initial, original, storeName, tagline, currency, defaultLang }: { initial: AppearanceState; original: AppearanceState["branding"]; storeName: string; tagline: Settings["store"]["tagline"]; currency: string; defaultLang: Lang }) {
+export function AppearanceEditor({ initial, original, data, defaultLang }: { initial: AppearanceState; original: AppearanceState["branding"]; data: PreviewData; defaultLang: Lang }) {
   const [v, setV] = useState<AppearanceState>(initial);
   const [tab, setTab] = useState<TabId>("branding");
   const [lang, setLang] = useState<Lang>(defaultLang);
   const [slide, setSlide] = useState(0);
   const [device, setDevice] = useState<Device>("desktop");
   const [region, setRegion] = useState("");
-  const dirty = JSON.stringify(v) !== JSON.stringify(initial);
+  const dirty = stable(v) !== stable(initial);
   const initialRef = useRef(initial);
   // After a successful save the server re-sends `initial`; keep our edits and just track the new baseline.
   useEffect(() => { initialRef.current = initial; }, [initial]);
@@ -136,11 +132,11 @@ export function AppearanceEditor({ initial, original, storeName, tagline, curren
   const setSlides = (s: HeroSlide[]) => set("hero", { slides: s });
   const patchSlide = (i: number, p: Partial<HeroSlide>) => setSlides(slides.map((x, k) => (k === i ? { ...x, ...p } : x)));
 
-  const REGION_TAB: Record<string, TabId> = { branding: "branding", hero: "hero", trust: "trust", footer: "footer", announcement: "announcement", banner: "home", categories: "home", featured: "home", bestsellers: "home", reviews: "home" };
+  const REGION_TAB: Record<string, TabId> = { branding: "branding", header: "header", hero: "hero", trust: "trust", footer: "footer", announcement: "announcement", how: "how", banner: "home", categories: "home", featured: "home", bestsellers: "home", reviews: "home" };
   const pick = (id: string) => { setRegion(id); const t = REGION_TAB[id]; if (t) setTab(t); if (id === "banner") requestAnimationFrame(() => document.getElementById("banner-panel")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
-  const canvas = <StorePreview v={v} storeName={storeName} tagline={tagline} currency={currency} lang={lang} slide={slide} device={device} edit={{ selected: region, select: pick, change: setV }} />;
-  const panel = (id: TabId, children: ReactNode) => <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={tab !== id} className="space-y-5">{children}</div>;
   const frameW = device === "mobile" ? 390 : device === "tablet" ? 820 : 1280;
+  const canvas = <StorePreview v={v} data={data} lang={lang} slide={slide} width={frameW} edit={{ selected: region, select: pick, change: setV }} />;
+  const panel = (id: TabId, children: ReactNode) => <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={tab !== id} className="space-y-5">{children}</div>;
   const setExtra = (p: Partial<Extra>) => set("extra", { ...v.extra, ...p });
 
   return (
@@ -169,9 +165,14 @@ export function AppearanceEditor({ initial, original, storeName, tagline, curren
 
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[26rem_minmax(0,1fr)] lg:overflow-hidden">
         <div className="min-w-0 space-y-4 border-line bg-bg p-4 lg:min-h-0 lg:overflow-y-auto lg:border-e lg:p-5">
-          <div role="tablist" aria-label="Appearance sections" className="tabnav sticky top-0 z-10 w-full flex-wrap !overflow-visible shadow-sm">
-            {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setRegion(id === "home" ? "" : id); }}>{label}</button>
+          <div role="tablist" aria-label="Appearance sections" className="sticky top-0 z-10 -mx-1 grid grid-cols-4 gap-1.5 rounded-2xl border border-line bg-bg/95 p-1.5 shadow-sm backdrop-blur">
+            {TABS.map(([id, label, Icon]) => (
+              <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1}
+                onKeyDown={(e) => { const i = TABS.findIndex((x) => x[0] === id); const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1; if (n >= 0) { e.preventDefault(); const t = TABS[(n + TABS.length) % TABS.length]![0]; setTab(t); document.getElementById(`tab-${t}`)?.focus(); } }}
+                onClick={() => { setTab(id); setRegion(id === "home" ? "" : id); }}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${tab === id ? "bg-brand text-brand-ink shadow-sm" : "text-muted hover:bg-sunken hover:text-ink"}`}>
+                <Icon className="size-[18px]" aria-hidden /><span className="text-center">{label}</span>
+              </button>
             ))}
           </div>
 
@@ -267,6 +268,12 @@ export function AppearanceEditor({ initial, original, storeName, tagline, curren
                 </li>
               ))}</ol>
             </Panel>
+            <Panel title="Section titles">
+              <p className="mb-4 text-sm text-muted">Rename the headings of the homepage sections. Leave a language empty to keep the built-in wording.</p>
+              <div className="space-y-5">{TITLED.map(([id, name, key]) => (
+                <LangInputs key={id} label={name} value={v.home.titles[id] ?? {}} ph={dflt(key)} max={80} onChange={(t) => set("home", { ...v.home, titles: { ...v.home.titles, [id]: t } })} />
+              ))}</div>
+            </Panel>
             <Panel title="Promo banner" id="banner-panel">
               <div className="space-y-4">
                 <ImageInput label="Banner image" value={v.home.banner.image} onChange={(k) => set("home", { ...v.home, banner: { ...v.home.banner, image: k } })} hint="Wide image (16:6). The banner section must be visible and have an image to appear." />
@@ -277,13 +284,91 @@ export function AppearanceEditor({ initial, original, storeName, tagline, curren
             </Panel>
           </>)}
 
+          {panel("header", <Panel title="Header">
+            <p className="mb-3 text-sm text-muted">Choose what the storefront header shows. The logo and colours are in Branding; phone numbers and WhatsApp are in Settings.</p>
+            <div className="space-y-1">
+              <Toggle label="Top utility bar" hint="The dark strip with the announcement, language and theme switchers." checked={v.header.utilityBar} onChange={(x) => set("header", { ...v.header, utilityBar: x })} />
+              <Toggle label="Phone number in the top bar" checked={v.header.phone} onChange={(x) => set("header", { ...v.header, phone: x })} />
+              <Toggle label="“Track my order” link" checked={v.header.track} onChange={(x) => set("header", { ...v.header, track: x })} />
+              <Toggle label="Category navigation bar" hint="The menu row under the search box." checked={v.header.categoryNav} onChange={(x) => set("header", { ...v.header, categoryNav: x })} />
+              <Toggle label="Category dropdown in search" checked={v.header.searchCategories} onChange={(x) => set("header", { ...v.header, searchCategories: x })} />
+            </div>
+          </Panel>)}
+
           {panel("announcement", <Panel title="Announcement bar">
             <label className="mb-4 flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" className="size-5 accent-[var(--brand)]" checked={v.announcement.enabled} onChange={(e) => set("announcement", { ...v.announcement, enabled: e.target.checked })} />Show the announcement bar</label>
             <div className="space-y-4"><LangInputs label="Text" value={v.announcement.text} onChange={(t) => set("announcement", { ...v.announcement, text: t })} max={200} />
               <div><label className="label" htmlFor="ann-href">Link (optional)</label><input id="ann-href" className="field" dir="ltr" value={v.announcement.href} onChange={(e) => set("announcement", { ...v.announcement, href: e.target.value })} placeholder="/shop" /></div></div>
           </Panel>)}
 
-          {panel("footer", <Panel title="Footer text"><LangInputs label="Text under the store name" value={v.footer.text} onChange={(t) => set("footer", { text: t })} textarea rows={3} max={1000} /></Panel>)}
+          {panel("footer", <>
+            <Panel title="Footer text"><LangInputs label="Text under the store name" value={v.footer.text} onChange={(t) => set("footer", { ...v.footer, text: t })} textarea rows={3} max={1000} /></Panel>
+            <Panel title="Footer columns">
+              <div className="space-y-1">
+                <Toggle label="Categories column" checked={v.footer.showCategories} onChange={(x) => set("footer", { ...v.footer, showCategories: x })} />
+                <Toggle label="Information column" hint="Your pages, extra links and “Track my order”." checked={v.footer.showPages} onChange={(x) => set("footer", { ...v.footer, showPages: x })} />
+                <Toggle label="Contact column" checked={v.footer.showContact} onChange={(x) => set("footer", { ...v.footer, showContact: x })} />
+                <Toggle label="Social icons" checked={v.footer.showSocial} onChange={(x) => set("footer", { ...v.footer, showSocial: x })} />
+                <Toggle label="Back-to-top bar" checked={v.footer.showBackToTop} onChange={(x) => set("footer", { ...v.footer, showBackToTop: x })} />
+              </div>
+              <div className="mt-4 space-y-5">
+                <LangInputs label="Categories column title" value={v.footer.categoriesTitle} ph={dflt("shop.category")} max={60} onChange={(t) => set("footer", { ...v.footer, categoriesTitle: t })} />
+                <LangInputs label="Information column title" value={v.footer.pagesTitle} ph={dflt("footer.pages")} max={60} onChange={(t) => set("footer", { ...v.footer, pagesTitle: t })} />
+                <LangInputs label="Contact column title" value={v.footer.contactTitle} ph={dflt("footer.contact")} max={60} onChange={(t) => set("footer", { ...v.footer, contactTitle: t })} />
+                <LangInputs label="Copyright line" value={v.footer.copyright} max={200} onChange={(t) => set("footer", { ...v.footer, copyright: t })} ph={() => "© 2026 Your store. All rights reserved."} />
+              </div>
+            </Panel>
+            <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted">Extra links in the Information column.</p>
+              <button type="button" className="btn btn-outline btn-sm" disabled={v.footer.links.length >= 10} onClick={() => set("footer", { ...v.footer, links: [...v.footer.links, { label: {}, href: "" }] })}><Plus className="size-4" aria-hidden />Add link</button></div>
+            {v.footer.links.map((l: FooterLink, i) => {
+              const setLinks = (links: FooterLink[]) => set("footer", { ...v.footer, links });
+              return (
+                <Panel key={i} title={`Link ${i + 1}`} actions={<div className="flex items-center">
+                  <IconBtn label="Move up" disabled={i === 0} onClick={() => setLinks(move(v.footer.links, i, -1))}><ArrowUp className="size-4" /></IconBtn>
+                  <IconBtn label="Move down" disabled={i === v.footer.links.length - 1} onClick={() => setLinks(move(v.footer.links, i, 1))}><ArrowDown className="size-4" /></IconBtn>
+                  <IconBtn label="Remove link" danger onClick={() => setLinks(v.footer.links.filter((_, k) => k !== i))}><Trash2 className="size-4" /></IconBtn></div>}>
+                  <div className="space-y-4">
+                    <LangInputs label="Label" value={l.label} max={60} onChange={(t) => setLinks(v.footer.links.map((x, k) => (k === i ? { ...x, label: t } : x)))} />
+                    <div><label className="label" htmlFor={`fl-${i}`}>Link</label><input id={`fl-${i}`} className="field" dir="ltr" value={l.href} placeholder="/page/shipping or https://…" onChange={(e) => setLinks(v.footer.links.map((x, k) => (k === i ? { ...x, href: e.target.value } : x)))} /></div>
+                  </div>
+                </Panel>
+              );
+            })}
+            <Panel title="Contact details">
+              <p className="mb-4 text-sm text-muted">Shown in the footer contact column. Phone numbers and WhatsApp are edited in Settings.</p>
+              <div className="space-y-5">
+                <div><label className="label" htmlFor="ct-email">Email</label><input id="ct-email" type="email" className="field" dir="ltr" value={v.contact.email} onChange={(e) => set("contact", { ...v.contact, email: e.target.value })} placeholder="hello@yourstore.com" /></div>
+                <LangInputs label="Address" value={v.contact.address} max={300} onChange={(t) => set("contact", { ...v.contact, address: t })} />
+                <LangInputs label="Working hours" value={v.contact.hours} max={300} onChange={(t) => set("contact", { ...v.contact, hours: t })} />
+              </div>
+            </Panel>
+            <Panel title="Social links">
+              <p className="mb-4 text-sm text-muted">Icons appear in the footer for every link you fill in.</p>
+              <div className="grid gap-4 sm:grid-cols-2">{SOCIALS.map(([k, name, ph]) => (
+                <div key={k}><label className="label" htmlFor={`so-${k}`}>{name}</label><input id={`so-${k}`} className="field" dir="ltr" inputMode="url" value={v.social[k]} placeholder={ph} onChange={(e) => set("social", { ...v.social, [k]: e.target.value })} /></div>
+              ))}</div>
+            </Panel>
+          </>)}
+
+          {panel("how", <>
+            <Panel title="How it works">
+              <p className="mb-3 text-sm text-muted">A three-step explainer shown on the homepage for cash-on-delivery stores.</p>
+              <Toggle label="Show “How it works”" checked={v.home.how.visible} onChange={(x) => set("home", { ...v.home, how: { ...v.home.how, visible: x } })} />
+              <div className="mt-3"><LangInputs label="Section title" value={v.home.how.title} ph={dflt("how.title")} max={80} onChange={(t) => set("home", { ...v.home, how: { ...v.home.how, title: t } })} /></div>
+            </Panel>
+            {([["how.s1", "how.s1d"], ["how.s2", "how.s2d"], ["how.s3", "how.s3d"]] as const).map(([tk, dk], i) => {
+              const step: HowStep = v.home.how.steps[i] ?? { title: {}, text: {} };
+              const patch = (p: Partial<HowStep>) => set("home", { ...v.home, how: { ...v.home.how, steps: [0, 1, 2].map((k) => (k === i ? { ...step, ...p } : v.home.how.steps[k] ?? { title: {}, text: {} })) } });
+              return (
+                <Panel key={i} title={`Step ${i + 1}`}>
+                  <div className="space-y-4">
+                    <LangInputs label="Title" value={step.title} ph={dflt(tk)} max={80} onChange={(t) => patch({ title: t })} />
+                    <LangInputs label="Text" value={step.text} ph={dflt(dk)} max={200} textarea onChange={(t) => patch({ text: t })} />
+                  </div>
+                </Panel>
+              );
+            })}
+          </>)}
 
           {panel("trust", <>
             <div className="flex items-center justify-between gap-3"><p className="text-sm text-muted">Short reassurance points shown on the homepage.</p>
@@ -305,8 +390,8 @@ export function AppearanceEditor({ initial, original, storeName, tagline, curren
 
         <section aria-label="Live preview" className="min-h-[70dvh] min-w-0 bg-sunken lg:min-h-0 lg:overflow-hidden">
           <div className="flex h-full flex-col">
-            <p className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2 text-xs text-muted"><MousePointerClick className="size-4 shrink-0" aria-hidden /><span>Click any part of the page to edit it — and type straight onto text.</span></p>
-            <FitFrame width={frameW} onBackground={() => setRegion("")}>{canvas}</FitFrame>
+            <p className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2 text-xs text-muted"><MousePointerClick className="size-4 shrink-0" aria-hidden /><span>This is your real storefront. Click any part to jump to its settings; hidden sections show faded.</span></p>
+            {canvas}
           </div>
         </section>
       </div>

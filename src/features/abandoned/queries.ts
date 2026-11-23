@@ -18,12 +18,14 @@ export async function listAbandoned(f: AbandonedFilters, page: number) {
   const db = getEnv().DB;
   const { where, args } = buildAbandonedWhere(f);
   const all = buildAbandonedWhere(f, true);
-  const [rows, cnt, counts, cities] = await db.batch([
+  const [rows, cnt, counts, cities, open] = await db.batch([
     db.prepare(`SELECT ${COLS} FROM abandoned_orders ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`).bind(...args, PER_PAGE, (page - 1) * PER_PAGE),
     db.prepare(`SELECT COUNT(*) AS n FROM abandoned_orders ${where}`).bind(...args),
     db.prepare(`SELECT status, COUNT(*) AS n FROM abandoned_orders ${all.where} GROUP BY status`).bind(...all.args),
     db.prepare("SELECT DISTINCT city FROM abandoned_orders WHERE city IS NOT NULL AND city != '' ORDER BY city LIMIT 300"),
+    db.prepare("SELECT COALESCE(SUM(total), 0) AS openValue, COALESCE((SELECT SUM(total) FROM abandoned_orders WHERE status = 'converted'), 0) AS wonValue FROM abandoned_orders WHERE status IN ('new', 'contacted')"),
   ]);
+  const val = (open!.results as { openValue: number; wonValue: number }[])[0] ?? { openValue: 0, wonValue: 0 };
   const byStatus: Record<string, number> = {};
   for (const r of counts!.results as { status: string; n: number }[]) if (isAbandonedStatus(r.status)) byStatus[r.status] = r.n;
   return {
@@ -31,6 +33,8 @@ export async function listAbandoned(f: AbandonedFilters, page: number) {
     total: (cnt!.results as { n: number }[])[0]?.n ?? 0,
     counts: byStatus,
     cities: (cities!.results as { city: string }[]).map((c) => c.city),
+    openValue: val.openValue,
+    wonValue: val.wonValue,
   };
 }
 
