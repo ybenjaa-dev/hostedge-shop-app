@@ -184,5 +184,22 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
       "ALTER TABLE `push_messages` ADD `errors` text DEFAULT '{}' NOT NULL;",
       "ALTER TABLE `push_messages` ADD `completed_at` integer;"
     ]
+  },
+  {
+    "name": "0013_kind_doctor_octopus",
+    "statements": [
+      "CREATE TABLE `api_tokens` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`token_hash` text NOT NULL,\n\t`hint` text DEFAULT '' NOT NULL,\n\t`scopes` text DEFAULT 'read' NOT NULL,\n\t`expires_at` integer,\n\t`revoked_at` integer,\n\t`last_used_at` integer,\n\t`created_by` text,\n\t`created_at` integer NOT NULL\n);",
+      "CREATE UNIQUE INDEX `api_tokens_hash_idx` ON `api_tokens` (`token_hash`);",
+      "CREATE TABLE `lab_assets` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`kind` text NOT NULL,\n\t`ref` text NOT NULL,\n\t`name` text DEFAULT '' NOT NULL,\n\t`created_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_assets_item_idx` ON `lab_assets` (`item_id`);",
+      "CREATE TABLE `lab_creatives` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`hook` text DEFAULT '' NOT NULL,\n\t`primary_text` text DEFAULT '' NOT NULL,\n\t`headline` text DEFAULT '' NOT NULL,\n\t`cta` text DEFAULT '' NOT NULL,\n\t`language` text DEFAULT 'darija' NOT NULL,\n\t`platform` text DEFAULT 'facebook' NOT NULL,\n\t`status` text DEFAULT 'draft' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_creatives_item_idx` ON `lab_creatives` (`item_id`);",
+      "CREATE TABLE `lab_items` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`niche` text DEFAULT '' NOT NULL,\n\t`status` text DEFAULT 'idea' NOT NULL,\n\t`priority` integer DEFAULT 2 NOT NULL,\n\t`start_date` text,\n\t`end_date` text,\n\t`notes` text DEFAULT '' NOT NULL,\n\t`checklist` text DEFAULT '[]' NOT NULL,\n\t`economics` text DEFAULT '{}' NOT NULL,\n\t`product_id` text,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_items_status_idx` ON `lab_items` (`status`,`updated_at`);",
+      "CREATE TABLE `lab_links` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`type` text NOT NULL,\n\t`url` text NOT NULL,\n\t`label` text DEFAULT '' NOT NULL,\n\t`created_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_links_item_idx` ON `lab_links` (`item_id`);",
+      "CREATE TABLE `lab_results` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`date` text NOT NULL,\n\t`spend` integer DEFAULT 0 NOT NULL,\n\t`leads` integer DEFAULT 0 NOT NULL,\n\t`confirmed` integer DEFAULT 0 NOT NULL,\n\t`delivered` integer DEFAULT 0 NOT NULL,\n\t`returned` integer DEFAULT 0 NOT NULL,\n\t`revenue` integer DEFAULT 0 NOT NULL,\n\t`note` text DEFAULT '' NOT NULL,\n\t`created_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_results_item_idx` ON `lab_results` (`item_id`,`date`);"
+    ]
   }
 ];

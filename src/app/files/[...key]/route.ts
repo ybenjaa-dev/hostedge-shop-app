@@ -1,5 +1,6 @@
 import { getEnv } from "@/lib/env";
 import { snapWidth, storedVariantFor } from "@/lib/image-sizes";
+import { parseRange } from "@/features/lab/video";
 
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
@@ -17,6 +18,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
   const accept = req.headers.get("accept") ?? "";
   const fmt = accept.includes("image/avif") ? "avif" : accept.includes("image/webp") ? "webp" : "";
   const env = getEnv();
+
+  // videos: browsers (Safari above all) fetch them in byte ranges
+  if (/\.(mp4|mov|webm)$/.test(key)) {
+    const head = await env.FILES.head(key);
+    if (!head) return new Response("Not found", { status: 404 });
+    const range = parseRange(req.headers.get("range"), head.size);
+    const video = await env.FILES.get(key, range ? { range } : undefined);
+    if (!video) return new Response("Not found", { status: 404 });
+    const vh = new Headers({ "Content-Type": head.httpMetadata?.contentType ?? "video/mp4", "Cache-Control": IMMUTABLE, "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", "Content-Length": String(range ? range.length : head.size) });
+    if (range) vh.set("Content-Range", `bytes ${range.offset}-${range.offset + range.length - 1}/${head.size}`);
+    return new Response(video.body, { status: range ? 206 : 200, headers: vh });
+  }
 
   const stored = width ? storedVariantFor(key, width) : key;
   const etag = `"${stored}${width ? `.${width}` : ""}${width && env.IMAGES ? `.${fmt}` : ""}"`;

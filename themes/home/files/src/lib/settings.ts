@@ -2,6 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { getEnv } from "@/lib/env";
 import { BRAND } from "@/lib/brand";
+import { currentActor } from "@/lib/actor";
 import { getDb, schema } from "@/db";
 import { ensureSchema } from "@/db/ensure-schema";
 import type { I18n, Lang } from "@/lib/i18n-core";
@@ -11,6 +12,9 @@ import type { OfferTemplate } from "@/lib/offer-templates";
 
 export type HeroSlide = { image: string; title: I18n; sub: I18n; cta: I18n; href: string; cta2?: I18n; href2?: string };
 export type HomeSection = { id: "hero" | "categories" | "featured" | "bestsellers" | "banner" | "reviews" | "trust"; visible: boolean };
+export type TitledSection = "categories" | "featured" | "bestsellers" | "reviews";
+export type HowStep = { title: I18n; text: I18n };
+export type FooterLink = { label: I18n; href: string };
 export type TrustBadge = { icon: "cod" | "returns" | "delivery" | "secure" | "support" | "quality"; title: I18n; text: I18n };
 
 export type Settings = {
@@ -74,9 +78,23 @@ export type Settings = {
   };
   announcement: { enabled: boolean; text: I18n; href: string };
   hero: { slides: HeroSlide[] };
-  home: { sections: HomeSection[]; banner: { image: string; title: I18n; sub: I18n; href: string } };
+  home: {
+    sections: HomeSection[];
+    banner: { image: string; title: I18n; sub: I18n; href: string };
+    /** Custom section headings; an empty entry falls back to the built-in wording. */
+    titles: Partial<Record<TitledSection, I18n>>;
+    /** "How it works" block. Empty steps fall back to the built-in wording. */
+    how: { visible: boolean; title: I18n; steps: HowStep[] };
+  };
+  header: { utilityBar: boolean; phone: boolean; track: boolean; categoryNav: boolean; searchCategories: boolean };
   trust: TrustBadge[];
-  footer: { text: I18n };
+  footer: {
+    text: I18n;
+    showCategories: boolean; showPages: boolean; showContact: boolean; showSocial: boolean; showBackToTop: boolean;
+    categoriesTitle: I18n; pagesTitle: I18n; contactTitle: I18n;
+    links: FooterLink[];
+    copyright: I18n;
+  };
   analytics: {
     metaPixel: string; tiktokPixel: string; ga: string; snapPixel: string;
     /** Server-side (Conversions API) behaviour. The access tokens themselves are stored encrypted, never here. */
@@ -84,6 +102,8 @@ export type Settings = {
   };
   statuses: Partial<Record<OrderStatus, Partial<StatusDef>>>;
   templates: { confirm: I18n; shipped: I18n; delivered: I18n; followup: I18n };
+  /** Search-result and link-preview text. Empty = fall back to store name / tagline. */
+  seo: { title: I18n; description: I18n; ogImage: string };
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -143,13 +163,19 @@ export const DEFAULT_SETTINGS: Settings = {
       { id: "reviews", visible: true },
     ],
     banner: { image: "", title: {}, sub: {}, href: "" },
+    titles: {},
+    how: { visible: true, title: {}, steps: [] },
   },
+  header: { utilityBar: true, phone: true, track: true, categoryNav: true, searchCategories: true },
   trust: [
     { icon: "delivery", title: { en: "Delivered to your door", fr: "Livré chez vous", ar: "يصلك إلى باب المنزل" }, text: { en: "Careful packing, 2–5 days", fr: "Emballage soigné, 2 à 5 jours", ar: "تغليف محكم خلال 2 إلى 5 أيام" } },
     { icon: "cod", title: { en: "Check, then pay", fr: "Vérifiez, puis payez", ar: "افحص ثم ادفع" }, text: { en: "Cash on delivery, always", fr: "Paiement à la livraison", ar: "الدفع عند الاستلام دائماً" } },
     { icon: "returns", title: { en: "Easy returns", fr: "Retours faciles", ar: "إرجاع سهل" }, text: { en: "Damaged on arrival? We replace it", fr: "Abîmé à l'arrivée ? On le remplace", ar: "وصل تالفاً؟ نستبدله" } },
   ],
-  footer: { text: {} },
+  footer: {
+    text: {}, showCategories: true, showPages: true, showContact: true, showSocial: true, showBackToTop: true,
+    categoriesTitle: {}, pagesTitle: {}, contactTitle: {}, links: [], copyright: {},
+  },
   analytics: { metaPixel: "", tiktokPixel: "", ga: "", snapPixel: "", capi: { purchaseWhen: "placed", statusEvents: false, metaTestCode: "", tiktokTestCode: "" } },
   statuses: {},
   templates: {
@@ -174,6 +200,7 @@ export const DEFAULT_SETTINGS: Settings = {
       ar: "مرحباً {name}، لاحظنا أنك بدأت طلباً لدى {store}. هل تحتاج مساعدة لإكماله؟",
     },
   },
+  seo: { title: {}, description: {}, ogImage: "" },
 };
 
 function merge<T>(base: T, over: unknown): T {
@@ -192,6 +219,7 @@ let rowsCache: { at: number; rows: Map<string, string> } | null = null;
 
 /** Admin requests always read fresh (they edit these values); everything else may use the short-lived isolate copy. */
 async function isAdminRequest(): Promise<boolean> {
+  if (currentActor()) return true;
   try { return ((await headers()).get("x-seo-path") ?? "").startsWith("/admin"); } catch { return false; }
 }
 

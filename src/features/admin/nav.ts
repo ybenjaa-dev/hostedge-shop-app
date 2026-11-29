@@ -5,6 +5,7 @@ export const NAV: NavItem[] = [
   { href: "/admin/orders", label: "Orders", icon: "ShoppingBag", group: "Sales", perm: "orders.view" },
   { href: "/admin/cash", label: "COD cash", icon: "Banknote", group: "Sales", perm: "cash.manage" },
   { href: "/admin/abandoned", label: "Abandoned", icon: "PhoneMissed", group: "Sales", perm: "abandoned.view" },
+  { href: "/admin/lab", label: "Product Lab", icon: "FlaskConical", group: "Catalog", perm: "lab.view" },
   { href: "/admin/products", label: "Products", icon: "Package", group: "Catalog", perm: "products.view" },
   { href: "/admin/media", label: "Media", icon: "ImagePlus", group: "Catalog", perm: "media.manage" },
   { href: "/admin/categories", label: "Categories", icon: "Tags", group: "Catalog", perm: "categories.manage" },
@@ -21,5 +22,6 @@ export const NAV: NavItem[] = [
   { href: "/admin/team", label: "Team", icon: "UserCog", group: "Admin", perm: "dashboard.view", owner: true },
   { href: "/admin/performance", label: "Team performance", icon: "Gauge", group: "Admin", perm: "performance.view" },
   { href: "/admin/activity", label: "Activity log", icon: "History", group: "Admin", perm: "activity.view" },
+  { href: "/admin/ai", label: "AI access", icon: "Bot", group: "Admin", perm: "dashboard.view", owner: true },
   { href: "/admin/backup", label: "Backup", icon: "DatabaseBackup", group: "Admin", perm: "dashboard.view", owner: true },
 ];

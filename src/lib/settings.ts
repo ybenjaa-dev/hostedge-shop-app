@@ -2,6 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { getEnv } from "@/lib/env";
 import { BRAND } from "@/lib/brand";
+import { currentActor } from "@/lib/actor";
 import { getDb, schema } from "@/db";
 import { ensureSchema } from "@/db/ensure-schema";
 import type { I18n, Lang } from "@/lib/i18n-core";
@@ -218,6 +219,7 @@ let rowsCache: { at: number; rows: Map<string, string> } | null = null;
 
 /** Admin requests always read fresh (they edit these values); everything else may use the short-lived isolate copy. */
 async function isAdminRequest(): Promise<boolean> {
+  if (currentActor()) return true;
   try { return ((await headers()).get("x-seo-path") ?? "").startsWith("/admin"); } catch { return false; }
 }
 

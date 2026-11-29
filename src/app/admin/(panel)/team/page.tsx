@@ -19,7 +19,7 @@ export const metadata = { title: "Team" };
 const MATRIX: { group: string; rows: [string, Perm][] }[] = [
   { group: "Sales", rows: [["See orders", "orders.view"], ["Confirm / cancel orders (phone call)", "orders.confirm"], ["Pack & ship, carriers, tracking", "orders.fulfil"], ["Export orders (CSV)", "orders.export"], ["Add internal notes", "orders.note"], ["COD cash & remittances", "cash.manage"], ["Abandoned checkouts", "abandoned.view"]] },
   { group: "Customers", rows: [["See customers", "customers.view"], ["Block customers", "customers.block"], ["Visitors", "visitors.view"], ["Send push notifications", "push.send"]] },
-  { group: "Catalog", rows: [["See products", "products.view"], ["Edit products", "products.edit"], ["Media library", "media.manage"], ["Categories", "categories.manage"], ["Coupons", "coupons.manage"], ["Moderate reviews", "reviews.moderate"]] },
+  { group: "Catalog", rows: [["See products", "products.view"], ["Edit products", "products.edit"], ["Media library", "media.manage"], ["Categories", "categories.manage"], ["Coupons", "coupons.manage"], ["Moderate reviews", "reviews.moderate"], ["See Product Lab", "lab.view"], ["Edit Product Lab", "lab.edit"]] },
   { group: "Store", rows: [["Appearance", "appearance.edit"], ["Pages", "pages.edit"], ["Shipping & carriers", "shipping.manage"]] },
   { group: "Insight", rows: [["Dashboard & reports", "dashboard.view"], ["Team performance", "performance.view"], ["Activity log", "activity.view"]] },
 ];

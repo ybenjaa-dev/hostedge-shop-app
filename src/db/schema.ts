@@ -572,3 +572,104 @@ export const blockedSignals = sqliteTable(
   },
   (t) => [uniqueIndex("blocked_signals_kind_value_idx").on(t.kind, t.value), index("blocked_signals_visitor_idx").on(t.visitorId)],
 );
+
+/** Product Lab: products being researched and tested before (or after) they are sold. Money is in minor units, dates are YYYY-MM-DD. */
+export const labItems = sqliteTable(
+  "lab_items",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    niche: text("niche").notNull().default(""),
+    status: text("status", { enum: ["idea", "research", "sourcing", "creative", "testing", "winner", "dropped"] }).notNull().default("idea"),
+    priority: integer("priority").notNull().default(2), // 1 high · 2 normal · 3 low
+    startDate: text("start_date"),
+    endDate: text("end_date"),
+    notes: text("notes").notNull().default(""),
+    checklist: text("checklist").notNull().default("[]"), // JSON [{text,done}]
+    economics: text("economics").notNull().default("{}"), // JSON, see features/lab/economics.ts
+    productId: text("product_id"),
+    createdAt: ts("created_at"),
+    updatedAt: ts("updated_at"),
+  },
+  (t) => [index("lab_items_status_idx").on(t.status, t.updatedAt)],
+);
+
+export const labLinks = sqliteTable(
+  "lab_links",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    type: text("type").notNull(),
+    url: text("url").notNull(),
+    label: text("label").notNull().default(""),
+    createdAt: ts("created_at"),
+  },
+  (t) => [index("lab_links_item_idx").on(t.itemId)],
+);
+
+export const labAssets = sqliteTable(
+  "lab_assets",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    kind: text("kind", { enum: ["image", "video", "video_url"] }).notNull(),
+    ref: text("ref").notNull(), // file key, or an external https URL for video_url
+    name: text("name").notNull().default(""),
+    createdAt: ts("created_at"),
+  },
+  (t) => [index("lab_assets_item_idx").on(t.itemId)],
+);
+
+export const labCreatives = sqliteTable(
+  "lab_creatives",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    hook: text("hook").notNull().default(""),
+    primaryText: text("primary_text").notNull().default(""),
+    headline: text("headline").notNull().default(""),
+    cta: text("cta").notNull().default(""),
+    language: text("language").notNull().default("darija"),
+    platform: text("platform").notNull().default("facebook"),
+    status: text("status").notNull().default("draft"),
+    createdAt: ts("created_at"),
+    updatedAt: ts("updated_at"),
+  },
+  (t) => [index("lab_creatives_item_idx").on(t.itemId)],
+);
+
+export const labResults = sqliteTable(
+  "lab_results",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    date: text("date").notNull(),
+    spend: integer("spend").notNull().default(0),
+    leads: integer("leads").notNull().default(0),
+    confirmed: integer("confirmed").notNull().default(0),
+    delivered: integer("delivered").notNull().default(0),
+    returned: integer("returned").notNull().default(0),
+    revenue: integer("revenue").notNull().default(0),
+    note: text("note").notNull().default(""),
+    createdAt: ts("created_at"),
+  },
+  (t) => [index("lab_results_item_idx").on(t.itemId, t.date)],
+);
+
+/** Access tokens for AI agents (/api/mcp). Only the SHA-256 of a token is stored. */
+export const apiTokens = sqliteTable(
+  "api_tokens",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    hint: text("hint").notNull().default(""), // last 4 characters, to tell tokens apart
+    scopes: text("scopes").notNull().default("read"),
+    expiresAt: integer("expires_at"),
+    revokedAt: integer("revoked_at"),
+    lastUsedAt: integer("last_used_at"),
+    createdBy: text("created_by"),
+    createdAt: ts("created_at"),
+  },
+  (t) => [uniqueIndex("api_tokens_hash_idx").on(t.tokenHash)],
+);

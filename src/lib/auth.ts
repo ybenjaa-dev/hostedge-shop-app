@@ -7,6 +7,7 @@ import { getDb, schema } from "@/db";
 import { ensureSchema } from "@/db/ensure-schema";
 import { hashPassword, randomToken, sha256Hex, verifyPassword } from "@/lib/crypto";
 import { newId } from "@/lib/id";
+import { currentActor } from "@/lib/actor";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { can, isPerm, type Perm, type Role } from "@/lib/permissions";
 
@@ -58,7 +59,8 @@ export async function requireOwner(): Promise<SessionUser> {
 
 /** For server actions: throws instead of redirecting so callers can return a typed error. */
 export async function assertUser(need: "owner" | "staff" | Perm = "staff"): Promise<SessionUser> {
-  const u = await getSessionUser();
+  const actor = currentActor();
+  const u: SessionUser | null = actor ? { ...actor, email: "", avatar: null } : await getSessionUser();
   if (!u) throw new AuthError("Not signed in");
   if (need === "owner" && u.role !== "owner") throw new AuthError("Owner permission required");
   if (isPerm(need) && !can(u.role, need)) throw new AuthError("Your role isn’t allowed to do this.");

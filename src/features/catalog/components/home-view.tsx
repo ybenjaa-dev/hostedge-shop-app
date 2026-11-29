@@ -29,7 +29,7 @@ export function HomeView({ s, lang, t, data, codMode, wrap }: { s: Settings; lan
     items.length ? (
       <section key={id} className="panel mx-auto mt-4 max-w-[84rem]">
         <div className="bar"><h2>{titleOf(id)}</h2><Link href="/shop" className="inline-flex items-center gap-0.5">{t("home.viewAll")}<Arrow className="size-4" /></Link></div>
-        <div className="rail">{items.slice(0, 8).map((p, i) => <ProductCard key={p.id} p={p} lang={lang} t={t} currency={cur} codMode={codMode} rank={ranked ? i + 1 : undefined} />)}</div>
+        <div className="rail">{items.slice(0, 8).map((p, i) => <ProductCard key={p.id} p={p} lang={lang} t={t} currency={cur} codMode={codMode} {...{ rank: ranked ? i + 1 : undefined }} />)}</div>
       </section>
     ) : empty(id, titleOf(id));
 

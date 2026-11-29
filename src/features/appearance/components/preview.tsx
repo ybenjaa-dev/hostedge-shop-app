@@ -189,7 +189,7 @@ export function StorePreview({ v, data, lang, width, slide, edit }: { v: Appeara
       <div ref={root} className="v4" onClickCapture={onClickCapture} onSubmitCapture={(e) => e.preventDefault()} onAuxClickCapture={(e) => e.preventDefault()}>
         <SiteHeader s={s} lang={lang} t={t} categories={cats} />
         <main id="main"><HomeView s={s} lang={lang} t={t} codMode={s.checkout.codMode} data={data} wrap={wrap} /></main>
-        <div data-region="footer" data-label={LABELS.footer}><SiteFooter s={s} lang={lang} t={t} pages={data.pages} categories={cats} /></div>
+        <div data-region="footer" data-label={LABELS.footer}><SiteFooter s={s} lang={lang} t={t} pages={data.pages} {...{ categories: cats }} /></div>
       </div>
     </PreviewFrame>
   );
