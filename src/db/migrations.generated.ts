@@ -201,5 +201,16 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
       "CREATE TABLE `lab_results` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`date` text NOT NULL,\n\t`spend` integer DEFAULT 0 NOT NULL,\n\t`leads` integer DEFAULT 0 NOT NULL,\n\t`confirmed` integer DEFAULT 0 NOT NULL,\n\t`delivered` integer DEFAULT 0 NOT NULL,\n\t`returned` integer DEFAULT 0 NOT NULL,\n\t`revenue` integer DEFAULT 0 NOT NULL,\n\t`note` text DEFAULT '' NOT NULL,\n\t`created_at` integer NOT NULL\n);",
       "CREATE INDEX `lab_results_item_idx` ON `lab_results` (`item_id`,`date`);"
     ]
+  },
+  {
+    "name": "0015_lab_research",
+    "statements": [
+      "CREATE TABLE `lab_ads` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`library_id` text DEFAULT '' NOT NULL,\n\t`url` text DEFAULT '' NOT NULL,\n\t`advertiser` text DEFAULT '' NOT NULL,\n\t`page_id` text DEFAULT '' NOT NULL,\n\t`status` text DEFAULT 'unknown' NOT NULL,\n\t`start_date` text,\n\t`end_date` text,\n\t`last_seen` text,\n\t`platforms` text DEFAULT '[]' NOT NULL,\n\t`countries` text DEFAULT '[]' NOT NULL,\n\t`duplicates` integer DEFAULT 1 NOT NULL,\n\t`primary_text` text DEFAULT '' NOT NULL,\n\t`headline` text DEFAULT '' NOT NULL,\n\t`cta` text DEFAULT '' NOT NULL,\n\t`landing_url` text DEFAULT '' NOT NULL,\n\t`media_url` text DEFAULT '' NOT NULL,\n\t`landing_title` text DEFAULT '' NOT NULL,\n\t`landing_image` text DEFAULT '' NOT NULL,\n\t`landing_price` text DEFAULT '' NOT NULL,\n\t`notes` text DEFAULT '' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_ads_item_idx` ON `lab_ads` (`item_id`);",
+      "CREATE TABLE `lab_notes` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`item_id` text NOT NULL,\n\t`type` text DEFAULT 'research' NOT NULL,\n\t`title` text DEFAULT '' NOT NULL,\n\t`body` text DEFAULT '' NOT NULL,\n\t`tags` text DEFAULT '[]' NOT NULL,\n\t`pinned` integer DEFAULT 0 NOT NULL,\n\t`author` text DEFAULT '' NOT NULL,\n\t`author_kind` text DEFAULT 'user' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE INDEX `lab_notes_item_idx` ON `lab_notes` (`item_id`,`updated_at`);",
+      "ALTER TABLE `lab_items` ADD `scorecard` text DEFAULT '{}' NOT NULL;",
+      "ALTER TABLE `lab_items` ADD `archived_at` integer;"
+    ]
   }
 ];

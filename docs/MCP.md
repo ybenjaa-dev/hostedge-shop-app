@@ -54,6 +54,7 @@ curl -s https://your-store.example/api/mcp \
 | Homepage | `appearance_get` `appearance_update` |
 | Orders, customers, reviews | `orders_list` `orders_get` `orders_set_status` `orders_add_note` `customers_list` `reviews_list` `reviews_moderate` `reviews_delete` |
 | Product Lab | `lab_list` `lab_get` `lab_save_item` `lab_add_link` `lab_add_media` `lab_save_creative` `lab_log_results` `lab_set_checklist` `lab_create_product` `lab_remove_entry` `lab_delete_item` |
+| Lab research | `lab_get_full_item` `lab_search` `lab_compare` `lab_notes_list` `lab_note_get` `lab_note_save` `lab_note_append` `lab_note_delete` `lab_ads_list` `lab_ad_save` `lab_ad_from_text` `lab_ad_fetch_page` `lab_set_score` `lab_quick_add` `lab_duplicate_item` `lab_archive_items` |
 
 `tools/list` only shows the tools the token's scopes allow. Money is in major units of the store currency.
 
@@ -74,3 +75,22 @@ two ad library links and write three Darija hooks."*
 
 The protocol has no server-initiated messages here: `GET` and `DELETE` answer 405. Videos are uploaded in the admin
 (Product Lab → Media); through MCP add video links.
+
+## Product Lab research
+
+- **Start with** `lab_get_full_item`: one call returns the product with numbers, scorecard, ads, notes, links, ad copy and results, plus a markdown summary.
+- **Compare** 2–5 products with `lab_compare` (structured facts and a markdown table).
+- **Notes** have a type (`research`, `competitor`, `supplier`, `creative`, `learning`, `decision`), a markdown body, tags and a pin. Notes written over MCP are marked as AI with the token's name.
+- **Scorecard** (`lab_set_score`): demand, margin, competition, wow, logistics, compliance, each 1–5 with a reason; 5 is always the good end.
+
+### Meta Ad Library
+
+The store does not scrape Meta: its terms forbid automated collection and logged-out pages cannot be read by a server. Instead:
+
+- `lab_ad_from_text` reads the visible text of an ad card (EN / FR / AR) that a person, or an agent browsing for the user, copied. Use `dryRun` to check first.
+- `lab_ad_save` stores fields an agent saw (library ID, advertiser, start date, copies, countries, copy, landing page, media). Only record what was actually on screen.
+- `lab_ad_fetch_page` reads title, picture and price from the advertiser's own site.
+
+Meta's official Ad Library API (with your own identity-verified access token) returns commercial ads only for ads delivered in the EU/UK, and political or issue ads elsewhere. It is not integrated, and it would not cover ads shown only in Morocco.
+
+"Ad strength" is a heuristic (days running and copies of the creative), not proof that a product sells.

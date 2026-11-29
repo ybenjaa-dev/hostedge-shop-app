@@ -8,9 +8,10 @@ import { useConfirm } from "@/components/confirm";
 import { CREATIVE_STATUSES, LANGUAGES, LANGUAGE_LABEL, LINK_LABEL, LINK_TYPES, PLATFORMS } from "../constants";
 import { addLinkAction, removeEntryAction, saveCreativeAction } from "../actions";
 import type { LabCreative, LabLink } from "../server";
+import { Favicon } from "./bits";
 import { str, useLabAction } from "./use-lab-action";
 
-export function RemoveButton({ itemId, kind, entryId, label }: { itemId: string; kind: "link" | "asset" | "creative" | "result"; entryId: string; label: string }) {
+export function RemoveButton({ itemId, kind, entryId, label }: { itemId: string; kind: "link" | "asset" | "creative" | "result" | "note" | "ad"; entryId: string; label: string }) {
   const { pending, call } = useLabAction();
   const confirm = useConfirm();
   return <button type="button" aria-label={`Remove ${label}`} title="Remove" disabled={pending} className="btn btn-ghost btn-sm !min-h-10 !w-10 shrink-0 !p-0 text-danger"
@@ -41,6 +42,7 @@ export function Links({ itemId, links, canEdit }: { itemId: string; links: LabLi
         <ul className="card divide-y divide-line">
           {links.map((l) => (
             <li key={l.id} className="flex items-center gap-2 p-3">
+              <Favicon url={l.url} />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2"><Badge>{LINK_LABEL[l.type as keyof typeof LINK_LABEL] ?? l.type}</Badge>{l.label && <span dir="auto" className="text-sm font-semibold">{l.label}</span>}</p>
                 <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 text-sm text-brand hover:underline" dir="ltr"><span className="truncate">{l.url}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden /></a>

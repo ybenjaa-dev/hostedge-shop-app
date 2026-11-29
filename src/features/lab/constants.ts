@@ -18,6 +18,18 @@ export const LANGUAGE_LABEL: Record<(typeof LANGUAGES)[number], string> = { dari
 export const PLATFORMS = ["facebook", "instagram", "tiktok", "snapchat", "google", "youtube", "other"] as const;
 export const CREATIVE_STATUSES = ["draft", "ready", "running", "paused", "winner", "loser"] as const;
 
+export const NOTE_TYPES = ["research", "competitor", "supplier", "creative", "learning", "decision"] as const;
+export type NoteType = (typeof NOTE_TYPES)[number];
+export const NOTE_META: Record<NoteType, { label: string; color: string }> = {
+  research: { label: "Research", color: "#2563eb" },
+  competitor: { label: "Competitor", color: "#dc2626" },
+  supplier: { label: "Supplier", color: "#7c3aed" },
+  creative: { label: "Creative idea", color: "#db2777" },
+  learning: { label: "Test learning", color: "#d97706" },
+  decision: { label: "Decision", color: "#16a34a" },
+};
+export const AD_STATUSES = ["active", "inactive", "unknown"] as const;
+
 export const DEFAULT_CHECKLIST = [
   "Check competitors and the ad library",
   "Confirm supplier, unit price and stock",

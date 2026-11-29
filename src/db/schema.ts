@@ -590,6 +590,8 @@ export const labItems = sqliteTable(
     productId: text("product_id"),
     createdAt: ts("created_at"),
     updatedAt: ts("updated_at"),
+    scorecard: text("scorecard").notNull().default("{}"), // JSON, see features/lab/score.ts
+    archivedAt: integer("archived_at"),
   },
   (t) => [index("lab_items_status_idx").on(t.status, t.updatedAt)],
 );
@@ -654,6 +656,56 @@ export const labResults = sqliteTable(
     createdAt: ts("created_at"),
   },
   (t) => [index("lab_results_item_idx").on(t.itemId, t.date)],
+);
+
+export const labNotes = sqliteTable(
+  "lab_notes",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    type: text("type").notNull().default("research"),
+    title: text("title").notNull().default(""),
+    body: text("body").notNull().default(""), // markdown, rendered without raw HTML
+    tags: text("tags").notNull().default("[]"),
+    pinned: integer("pinned").notNull().default(0),
+    author: text("author").notNull().default(""),
+    authorKind: text("author_kind", { enum: ["user", "ai"] }).notNull().default("user"),
+    createdAt: ts("created_at"),
+    updatedAt: ts("updated_at"),
+  },
+  (t) => [index("lab_notes_item_idx").on(t.itemId, t.updatedAt)],
+);
+
+/** Ads seen in the Meta Ad Library: typed, read from pasted text, or filled in by an AI agent. Never scraped. */
+export const labAds = sqliteTable(
+  "lab_ads",
+  {
+    id: text("id").primaryKey(),
+    itemId: text("item_id").notNull(),
+    libraryId: text("library_id").notNull().default(""),
+    url: text("url").notNull().default(""),
+    advertiser: text("advertiser").notNull().default(""),
+    pageId: text("page_id").notNull().default(""),
+    status: text("status", { enum: ["active", "inactive", "unknown"] }).notNull().default("unknown"),
+    startDate: text("start_date"),
+    endDate: text("end_date"),
+    lastSeen: text("last_seen"),
+    platforms: text("platforms").notNull().default("[]"),
+    countries: text("countries").notNull().default("[]"),
+    duplicates: integer("duplicates").notNull().default(1),
+    primaryText: text("primary_text").notNull().default(""),
+    headline: text("headline").notNull().default(""),
+    cta: text("cta").notNull().default(""),
+    landingUrl: text("landing_url").notNull().default(""),
+    mediaUrl: text("media_url").notNull().default(""),
+    landingTitle: text("landing_title").notNull().default(""),
+    landingImage: text("landing_image").notNull().default(""),
+    landingPrice: text("landing_price").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdAt: ts("created_at"),
+    updatedAt: ts("updated_at"),
+  },
+  (t) => [index("lab_ads_item_idx").on(t.itemId)],
 );
 
 /** Access tokens for AI agents (/api/mcp). Only the SHA-256 of a token is stored. */

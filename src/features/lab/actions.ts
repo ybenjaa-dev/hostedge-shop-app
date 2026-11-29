@@ -1,35 +1,16 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { run, audit, type ActionState } from "@/features/admin/run";
+import { run, type ActionState } from "@/features/admin/run";
 import { assertUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { toMajorString } from "@/lib/money";
 import { slugify, newId } from "@/lib/id";
 import { getEnv } from "@/lib/env";
-import { firstError, fail } from "@/features/settings/lib";
+import { fail } from "@/features/settings/lib";
 import { saveProductAction } from "@/features/catalog-admin/actions";
 import { assetInput, checklistInput, creativeInput, itemInput, linkInput, removeInput, resultInput } from "./schema";
 import * as lab from "./server";
-
-const refreshLab = (id?: string) => { revalidatePath("/admin/lab"); if (id) revalidatePath(`/admin/lab/${id}`); };
-
-/** One place for: permission, validation, readable errors, audit and refresh. */
-async function mutate<T>(schema: z.ZodType<T>, input: unknown, action: string, fn: (v: T) => Promise<{ id?: string; itemId: string; message: string }>): Promise<ActionState> {
-  return run("lab.edit", async (user) => {
-    const p = schema.safeParse(input);
-    if (!p.success) return fail(firstError(p.error));
-    try {
-      const r = await fn(p.data);
-      await audit(user, action, "lab", r.itemId);
-      refreshLab(r.itemId);
-      return { message: r.message, id: r.id ?? r.itemId };
-    } catch (e) {
-      if (e instanceof lab.LabError) return fail(e.message);
-      throw e;
-    }
-  });
-}
+import { mutate, refreshLab } from "./mutate";
 
 export async function saveItemAction(input: unknown) {
   return mutate(itemInput, input, "lab.item.save", async (v) => { const id = await lab.saveLabItem(v); return { itemId: id, id, message: v.id ? "Saved" : "Added to the lab" }; });

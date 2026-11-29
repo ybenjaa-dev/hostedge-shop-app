@@ -8,6 +8,6 @@ export const BACKUP_TABLES: { name: string; omitColumns?: string[]; where?: stri
   { name: "carriers", omitColumns: ["credentials"] }, { name: "carrier_cities" },
   { name: "orders" }, { name: "order_items" }, { name: "order_history" }, { name: "order_notes" },
   { name: "abandoned_orders" }, { name: "pages" }, { name: "activity_log" },
-  { name: "lab_items" }, { name: "lab_links" }, { name: "lab_assets" }, { name: "lab_creatives" }, { name: "lab_results" },
+  { name: "lab_items" }, { name: "lab_links" }, { name: "lab_assets" }, { name: "lab_creatives" }, { name: "lab_results" }, { name: "lab_notes" }, { name: "lab_ads" },
 ];
 export const CSV_TABLES = ["orders", "customers", "products"] as const;

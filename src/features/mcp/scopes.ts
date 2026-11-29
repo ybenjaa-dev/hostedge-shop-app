@@ -4,7 +4,7 @@ export type Scope = (typeof SCOPES)[number];
 export const SCOPE_INFO: Record<Scope, string> = {
   read: "See products, orders, customers, reviews, settings and the Product Lab.",
   write: "Create and edit products, content, order statuses and the Product Lab.",
-  destructive: "Delete products, categories, coupons, pages, reviews and lab entries.",
+  destructive: "Delete products, categories, coupons, pages, reviews and lab entries and notes.",
 };
 export const TOKEN_PREFIX = "hes_";
 export const TOKEN_RE = /^hes_[A-Za-z0-9_-]{32,128}$/;
