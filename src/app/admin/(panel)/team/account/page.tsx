@@ -18,19 +18,21 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const row = await getDb().select().from(schema.users).where(eq(schema.users.id, u.id)).get();
   const info = ROLE_INFO[u.role];
   return (
-    <div className="max-w-3xl">
+    <div>
       <Link href={u.role === "owner" ? "/admin/team" : "/admin"} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />Back</Link>
       <PageHeader title="My profile" sub={u.email} actions={<Badge color={info.color}>{info.label}</Badge>} />
       <Tabs base="/admin/team/account" current={tab} items={[{ id: "profile", label: "Profile" }, { id: "password", label: "Password" }]} />
       {tab === "profile" ? (
-        <Panel>
-          <ProfileForm p={{ name: u.name, email: u.email, phone: row?.phone ?? "", jobTitle: row?.jobTitle ?? "", bio: row?.bio ?? "", avatar: row?.avatar ?? "" }} />
-          <p className="mt-4 border-t border-line pt-3 text-xs text-muted">{info.blurb}{row?.createdAt ? ` · Member since ${new Date(row.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}` : ""}</p>
-        </Panel>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Panel>
+            <ProfileForm p={{ name: u.name, email: u.email, phone: row?.phone ?? "", jobTitle: row?.jobTitle ?? "", bio: row?.bio ?? "", avatar: row?.avatar ?? "" }} />
+          </Panel>
+          <Panel title="Your role"><p className="text-sm text-muted">{info.blurb}</p>{row?.createdAt && <p className="mt-3 text-sm">Member since {new Date(row.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}</Panel>
+        </div>
       ) : (
-        <Panel title="Change my password">
-          <PasswordForm />
-        </Panel>
+        <div className="grid items-start gap-5 xl:grid-cols-2">
+          <Panel title="Change my password"><PasswordForm /></Panel>
+        </div>
       )}
     </div>
   );

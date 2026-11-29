@@ -43,7 +43,7 @@ export default async function ConvertPage({ params }: { params: Promise<{ id: st
   });
   const extra = (() => { try { return JSON.parse(r.extra ?? "{}") as { customerNotes?: string }; } catch { return {}; } })();
   return (
-    <div className="max-w-6xl">
+    <div className="">
       <Link href={`/admin/abandoned/${id}`} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden />Back to the checkout</Link>
       <PageHeader title="Convert to order" sub={`Creates a real order for ${r.name || (e164 ? formatPhoneIntl(e164) : "this customer")} with the store's normal pricing, offers and stock checks.`} />
         <ConvertForm id={r.id} currency={s.store.currency} cities={cities!.results as { id: string; name: string }[]} products={products}

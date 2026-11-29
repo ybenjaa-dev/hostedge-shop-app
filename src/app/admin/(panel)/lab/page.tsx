@@ -40,7 +40,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div>
-      <PageHeader title="Product Lab" sub="Plan, test and judge products before you commit stock to them." actions={canEdit && <NewItemButton />} />
+      <PageHeader title="Product Lab" sub="Plan, test and judge products before you commit stock to them." actions={canEdit && <NewItemButton key={one(sp.new)} startOpen={one(sp.new) === "1"} />} />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="In the pipeline" value={all.filter((i) => i.status !== "winner" && i.status !== "dropped").length} sub={`${all.length} in total`} />
         <Stat label="Testing now" value={all.filter((i) => i.status === "testing").length} />

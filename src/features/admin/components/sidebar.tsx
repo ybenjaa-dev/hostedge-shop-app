@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as Icons from "lucide-react";
 import { NAV, type NavItem } from "../nav";
 import { can, ROLE_INFO, type Role } from "@/lib/permissions";
@@ -9,16 +9,37 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { OrderNotifier } from "./order-notifier";
 import { Avatar } from "@/components/avatar";
 import { CommandPalette } from "./command-palette";
+import { Breadcrumbs, QuickCreate } from "./topbar";
+import "./admin.css";
 
 const BELL_PERMS = ["orders.view", "abandoned.view", "products.view", "reviews.moderate"] as const;
 type Ic = React.ComponentType<{ className?: string }>;
 const icon = (n: string) => ((Icons as unknown as Record<string, Ic>)[n] ?? Icons.Circle);
+
+/** Whether this viewer keeps the sidebar as icons only. A per-browser convenience, so storage failures just mean "expanded". */
+const SIDEBAR_KEY = "admin-sidebar";
+const listeners = new Set<() => void>();
+let memory: boolean | null = null;
+const readCollapsed = () => { if (memory === null) { try { memory = localStorage.getItem(SIDEBAR_KEY) === "mini"; } catch { memory = false; } } return memory; };
+const setCollapsed = (v: boolean) => { memory = v; try { localStorage.setItem(SIDEBAR_KEY, v ? "mini" : "full"); } catch { /* private window */ } listeners.forEach((l) => l()); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 export function AdminChrome({ role, userName, email, avatar, storeName, logout, children }: { role: Role; userName: string; email: string; avatar: string | null; storeName: string; logout: () => Promise<void>; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [cmd, setCmd] = useState(false);
   const [pending, setPending] = useState(0);
+  const mini = useSyncExternalStore(subscribe, readCollapsed, () => false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", key);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", key); };
+  }, [open]);
   const items = NAV.filter((n) => (n.owner ? role === "owner" : can(role, n.perm)));
   const groups = [...new Set(items.map((i) => i.group))];
   useEffect(() => setOpen(false), [path]);
@@ -29,52 +50,68 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
   }, []);
   const active = (n: NavItem) => (n.href === "/admin" ? path === "/admin" : path.startsWith(n.href));
 
-  const nav = (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Admin">
-      {groups.map((g) => (
+  const nav = (icons: boolean) => (
+    <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${icons ? "space-y-2 px-2" : "space-y-4 px-3"}`} aria-label="Admin">
+      {groups.map((g, gi) => (
         <div key={g}>
-          <p className="mb-1 px-3 text-[11px] font-extrabold uppercase tracking-widest text-muted">{g}</p>
-          {items.filter((i) => i.group === g).map((n) => {
-            const I = icon(n.icon);
-            return (
-              <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition ${active(n) ? "bg-brand text-brand-ink" : "text-ink/80 hover:bg-sunken"}`}>
-                <I className="size-[1.1rem] shrink-0" />{n.label}{n.href === "/admin/orders" && pending > 0 && <span className={`num ms-auto rounded-full px-1.5 py-0.5 text-[11px] font-extrabold leading-none ${active(n) ? "bg-brand-ink/20" : "bg-brand text-brand-ink"}`}>{pending}</span>}
-              </Link>
-            );
-          })}
+          {icons ? gi > 0 && <div className="mx-2 mb-2 border-t border-line" /> : <p className="mb-1 px-3 text-[11px] font-extrabold uppercase tracking-widest text-muted">{g}</p>}
+          <div className="space-y-0.5">
+            {items.filter((i) => i.group === g).map((n) => {
+              const I = icon(n.icon);
+              const badge = n.href === "/admin/orders" && pending > 0;
+              return (
+                <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} title={icons ? n.label : undefined} aria-label={icons ? n.label : undefined}
+                  className={`relative flex min-h-10 items-center gap-3 rounded-lg text-sm font-semibold transition ${icons ? "justify-center px-0" : "px-3 py-2"} ${active(n) ? "bg-brand text-brand-ink shadow-sm" : "text-ink/80 hover:bg-sunken hover:text-ink"}`}>
+                  <I className="size-[1.15rem] shrink-0" />
+                  {!icons && <span className="truncate">{n.label}</span>}
+                  {badge && <span className={`num rounded-full text-[11px] font-extrabold leading-none ${icons ? "absolute end-1 top-1 px-1 py-0.5" : "ms-auto px-1.5 py-0.5"} ${active(n) ? "bg-brand-ink/20" : "bg-brand text-brand-ink"}`}>{pending}</span>}
+                </Link>
+              );
+            })}
+          </div>
         </div>
       ))}
     </nav>
   );
 
   return (
-    <div className="min-h-dvh bg-sunken/50 lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface lg:flex">
-        <Link href="/admin" className="display flex h-16 items-center border-b border-line px-6 text-lg font-extrabold">{storeName}</Link>
-        {nav}
+    <div className={`min-h-dvh bg-sunken/50 lg:grid ${mini ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]" : "lg:grid-cols-[15.5rem_minmax(0,1fr)]"}`}>
+      <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col border-e border-line bg-surface lg:flex">
+        <Link href="/admin" title={storeName} className={`display flex h-16 shrink-0 items-center border-b border-line text-lg font-extrabold ${mini ? "justify-center" : "px-6"}`}>
+          {mini ? <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink">{storeName.trim().charAt(0).toUpperCase()}</span> : <span className="truncate">{storeName}</span>}
+          {mini && <span className="sr-only">{storeName}</span>}
+        </Link>
+        {nav(mini)}
+        <button type="button" onClick={() => setCollapsed(!mini)} aria-pressed={mini} title={mini ? "Expand menu" : "Collapse menu"}
+          className={`flex min-h-11 shrink-0 items-center gap-3 border-t border-line text-sm font-semibold text-muted transition hover:bg-sunken hover:text-ink ${mini ? "justify-center" : "px-6"}`}>
+          {mini ? <Icons.PanelLeftOpen className="size-[1.15rem] rtl:rotate-180" aria-hidden /> : <Icons.PanelLeftClose className="size-[1.15rem] rtl:rotate-180" aria-hidden />}
+          <span className={mini ? "sr-only" : ""}>{mini ? "Expand menu" : "Collapse menu"}</span>
+        </button>
       </aside>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 start-0 flex w-72 animate-fade flex-col bg-surface shadow-2xl">
-            <div className="flex h-16 items-center justify-between border-b border-line px-5"><span className="display text-lg font-extrabold">{storeName}</span><button className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label="Close menu"><Icons.X className="size-5" /></button></div>
-            {nav}
+          <aside className="absolute inset-y-0 start-0 flex w-[min(18rem,85vw)] animate-fade flex-col bg-surface shadow-2xl">
+            <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line px-5"><span className="display truncate text-lg font-extrabold">{storeName}</span><button ref={closeRef} className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label="Close menu"><Icons.X className="size-5" /></button></div>
+            {nav(false)}
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2"><Link href="/" target="_blank" className="flex min-h-10 items-center gap-3 px-3 text-sm font-semibold"><Icons.ExternalLink className="size-4" />View store</Link><ThemeToggle admin /></div>
           </aside>
         </div>
       )}
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/90 px-4 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/90 px-3 backdrop-blur sm:px-6">
           <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Icons.Menu className="size-5" /></button>
-          <button onClick={() => setCmd(true)} className="btn btn-outline btn-sm min-w-0 flex-1 justify-start gap-2 font-normal text-muted sm:max-w-xs sm:flex-none"><Icons.Search className="size-4" /><span className="truncate">Search…</span><kbd className="ms-auto hidden rounded border border-line px-1.5 text-[11px] sm:block">Ctrl K</kbd></button>
-          <div className="ms-auto flex items-center gap-1">
-            <Link href="/" target="_blank" className="btn btn-ghost btn-sm hidden sm:inline-flex"><Icons.ExternalLink className="size-4" />View store</Link>
+          <Breadcrumbs items={items} />
+          <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <button onClick={() => setCmd(true)} aria-label="Search" className="btn btn-outline btn-sm gap-2 font-normal text-muted xl:w-72 xl:justify-start"><Icons.Search className="size-4" /><span className="hidden xl:inline">Search…</span><kbd className="ms-auto hidden rounded border border-line px-1.5 text-[11px] xl:block">Ctrl K</kbd></button>
+            <QuickCreate role={role} />
+            <Link href="/" target="_blank" className="btn btn-ghost btn-sm hidden xl:inline-flex"><Icons.ExternalLink className="size-4" />View store</Link>
             {BELL_PERMS.some((p) => can(role, p)) && <OrderNotifier onPending={setPending} userKey={email} canOrders={can(role, "orders.view")} />}
-            <ThemeToggle admin />
+            <span className="hidden sm:inline-flex"><ThemeToggle admin /></span>
             <ProfileMenu userName={userName} email={email} avatar={avatar} role={role} logout={logout} />
           </div>
         </header>
-        <main className="mx-auto max-w-7xl p-4 sm:p-6">{children}</main>
+        <main data-admin className="w-full min-w-0 p-4 sm:p-6 2xl:px-8">{children}</main>
       </div>
       {cmd && <CommandPalette items={items} role={role} onClose={() => setCmd(false)} />}
     </div>
@@ -101,7 +138,7 @@ function ProfileMenu({ userName, email, avatar, role, logout }: { userName: stri
   return (
     <div ref={ref} className="relative">
       <button type="button" className="btn btn-ghost btn-sm gap-2" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Avatar name={userName} src={avatar} size="sm" /><span className="hidden sm:inline">{userName}</span>
+        <Avatar name={userName} src={avatar} size="sm" /><span className="hidden max-w-32 truncate 2xl:inline">{userName}</span>
       </button>
       {open && (
         <div role="menu" className="absolute end-0 top-full z-50 mt-1 w-64 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">

@@ -7,8 +7,8 @@ import { LAB_STATUSES, PRIORITIES, STATUS_META } from "../constants";
 import { saveItemAction } from "../actions";
 import { str, useLabAction } from "./use-lab-action";
 
-export function NewItemButton({ className = "btn btn-primary" }: { className?: string }) {
-  const [open, setOpen] = useState(false);
+export function NewItemButton({ className = "btn btn-primary", startOpen = false }: { className?: string; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const { pending, call } = useLabAction();
   const router = useRouter();
   return (
