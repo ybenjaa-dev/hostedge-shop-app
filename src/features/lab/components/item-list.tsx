@@ -63,7 +63,7 @@ export function ItemList({ cards, view, canEdit, archived }: { cards: ItemCard[]
           {cards.map((c) => (
             <tr key={c.id}>
               <td>{check(c)}</td>
-              <td><Link href={`/admin/lab/${c.id}`} className="flex items-center gap-2.5"><Thumb c={c} size="size-11" /><span className="min-w-0"><span dir="auto" className="block font-bold hover:underline">{c.name}</span><span className="block text-xs text-muted">{[c.niche, counts(c)].filter(Boolean).join(" · ")}</span></span></Link></td>
+              <td><Link href={`/admin/lab/${c.id}`} className="flex items-center gap-2.5"><Thumb c={c} size="size-11" /><span className="min-w-0"><span dir="auto" className="block font-bold hover:underline">{c.name}</span><span dir="auto" className="block text-xs text-muted">{[c.niche, counts(c)].filter(Boolean).join(" · ")}</span></span></Link></td>
               <td><Badge color={STATUS_META[c.status].color}>{STATUS_META[c.status].label}</Badge></td>
               <td><ScoreBadge score={c.score} /></td>
               <td>{c.ads ? <StrengthBadge strength={c.strength} /> : <span className="text-muted">—</span>}</td>
@@ -104,10 +104,10 @@ export function ItemList({ cards, view, canEdit, archived }: { cards: ItemCard[]
                     <p className="mt-2 flex flex-wrap items-center gap-1.5"><ScoreBadge score={c.score} />{c.ads > 0 && <StrengthBadge strength={c.strength} />}</p>
                     <dl className="num mt-2 grid grid-cols-2 gap-x-2 text-xs"><div className="flex justify-between gap-1"><dt className="text-muted">Margin</dt><dd className="font-bold">{c.margin}</dd></div><div className="flex justify-between gap-1"><dt className="text-muted">Max CPL</dt><dd className="font-bold">{c.breakeven}</dd></div></dl>
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                      <span className="num">{counts(c)}</span>
-                      {c.spend && <span className="num">{c.spend} · {c.leads} leads</span>}
+                      <bdi dir="ltr" className="num">{counts(c)}</bdi>
+                      {c.spend && <bdi dir="ltr" className="num">{c.spend} · {c.leads} leads</bdi>}
                       {c.dates && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" aria-hidden /><bdi dir="ltr">{c.dates}</bdi></span>}
-                      {c.progress && <span className="num ms-auto" title="Checklist">✓ {c.progress}</span>}
+                      {c.progress && <bdi dir="ltr" className="num ms-auto" title="Checklist">✓ {c.progress}</bdi>}
                     </p>
                     {canEdit && (
                       <label className="mt-2 block"><span className="sr-only">Stage of {c.name}</span>
