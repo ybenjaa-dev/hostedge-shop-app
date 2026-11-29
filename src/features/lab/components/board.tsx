@@ -33,12 +33,12 @@ export function Board({ cards, canEdit }: { cards: BoardCard[]; canEdit: boolean
                       {c.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(c.cover, "thumb")} alt="" className="size-full object-cover" /> : <ImageIcon className="size-5 text-muted" aria-hidden />}
                     </span>
                     <span className="min-w-0">
-                      <span className="line-clamp-2 text-sm font-bold">{c.name}</span>
+                      <span dir="auto" className="line-clamp-2 text-sm font-bold">{c.name}</span>
                       <span className="block truncate text-xs text-muted">{c.niche || "No niche"}{c.priority === 1 && <b className="ms-1.5 text-danger">High</b>}</span>
                     </span>
                   </Link>
                   <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                    {c.dates && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" aria-hidden />{c.dates}</span>}
+                    {c.dates && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" aria-hidden /><bdi dir="ltr">{c.dates}</bdi></span>}
                     {c.spend && <span className="num">{c.spend} · {c.leads} leads</span>}
                     <span className="num ms-auto">{c.progress}</span>
                   </p>

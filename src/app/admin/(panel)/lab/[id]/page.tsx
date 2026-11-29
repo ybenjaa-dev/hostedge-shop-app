@@ -43,7 +43,7 @@ export default async function LabItemPage({ params, searchParams }: { params: Pr
       <Tabs base={`/admin/lab/${item.id}`} current={tab} items={tabs} />
       {tab === "overview" && (canEdit
         ? <OverviewForm products={products} item={{ id: item.id, name: item.name, niche: item.niche, status: item.status, priority: item.priority, startDate: item.startDate ?? "", endDate: item.endDate ?? "", notes: item.notes, productId: item.product?.id ?? "" }} />
-        : <p className="card whitespace-pre-line p-5">{item.notes || "No notes."}</p>)}
+        : <p dir="auto" className="card whitespace-pre-line p-5">{item.notes || "No notes."}</p>)}
       {tab === "links" && <Links itemId={item.id} links={item.linkList} canEdit={canEdit} />}
       {tab === "media" && <LabMedia itemId={item.id} assets={item.assets} canEdit={canEdit} />}
       {tab === "creatives" && <Creatives itemId={item.id} creatives={item.creativeList} canEdit={canEdit} />}

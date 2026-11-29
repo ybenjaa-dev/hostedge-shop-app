@@ -42,7 +42,7 @@ export function Links({ itemId, links, canEdit }: { itemId: string; links: LabLi
           {links.map((l) => (
             <li key={l.id} className="flex items-center gap-2 p-3">
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2"><Badge>{LINK_LABEL[l.type as keyof typeof LINK_LABEL] ?? l.type}</Badge>{l.label && <span className="text-sm font-semibold">{l.label}</span>}</p>
+                <p className="flex flex-wrap items-center gap-2"><Badge>{LINK_LABEL[l.type as keyof typeof LINK_LABEL] ?? l.type}</Badge>{l.label && <span dir="auto" className="text-sm font-semibold">{l.label}</span>}</p>
                 <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 flex items-center gap-1 text-sm text-brand hover:underline" dir="ltr"><span className="truncate">{l.url}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden /></a>
               </div>
               <CopyButton value={l.url} label="Copy link" />
