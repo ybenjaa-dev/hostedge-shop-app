@@ -68,7 +68,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   <td><Link href={`/admin/lab/${i.id}`} className="font-bold hover:underline">{i.name}</Link><span className="block text-xs text-muted">{i.niche}</span></td>
                   <td><Badge color={STATUS_META[i.status].color}>{STATUS_META[i.status].label}</Badge></td>
                   <td>{PRIORITIES.find((p) => p.value === i.priority)?.label}</td>
-                  <td className="is-end num">{i.economics.sellPrice ? money(unitMath(i.economics).breakevenCpl) : "—"}</td>
+                  <td className="is-end num">{i.economics.sellPrice && i.economics.productCost ? money(unitMath(i.economics).breakevenCpl) : "—"}</td>
                   <td className="is-end num">{money(t.spend)}</td>
                   <td className="is-end num">{t.leads}</td>
                   <td className="is-end num">{t.cpl === null ? "—" : money(t.cpl)}</td>

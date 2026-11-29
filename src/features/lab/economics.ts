@@ -74,7 +74,7 @@ export const MIN_RESOLVED = 15;
 
 /**
  * Transparent rules, in order:
- * 1. No price or no margin → fix the numbers first.
+ * 1. No price, no product cost or no margin → fix the numbers first.
  * 2. Spent 2× the breakeven CPA with no lead → kill.
  * 3. Fewer than 20 leads → keep collecting data.
  * 4. Once 15 parcels are resolved (delivered or returned), the real confirmation and delivery rates replace the expected ones.
@@ -82,7 +82,7 @@ export const MIN_RESOLVED = 15;
  */
 export function decide(rows: ResultRow[], e: Economics): Hint {
   const planned = unitMath(e);
-  if (!e.sellPrice || planned.margin <= 0) return { verdict: "collect", title: "Fix the numbers first", reason: "Set a sell price that leaves a positive margin in Economics." };
+  if (!e.sellPrice || !e.productCost || planned.margin <= 0) return { verdict: "collect", title: "Fix the numbers first", reason: "Enter the product cost and a sell price that leaves a positive margin in Economics." };
   const t = totals(rows, e);
   if (!t.leads && t.spend >= 2 * planned.breakevenCpa && t.spend > 0) return { verdict: "kill", title: "Kill", reason: "Twice the breakeven cost per order spent and not one lead." };
   if (t.leads < MIN_LEADS) return { verdict: "collect", title: "Keep testing", reason: `Only ${t.leads} lead(s) so far. Wait for at least ${MIN_LEADS} before deciding.` };

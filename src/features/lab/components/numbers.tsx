@@ -27,6 +27,7 @@ export function EconomicsForm({ itemId, economics, currency, canEdit }: { itemId
         <Stat label="Breakeven per delivery" value={money(m.breakevenCpa)} sub="Max ad cost per delivered order" />
         <Stat label="Leads delivered" value={`${Math.round(m.deliveredPerLead * 100)}%`} sub="confirmation × delivery" />
       </div>
+      {!live.productCost && <p role="status" className="rounded-2xl border border-danger bg-danger/10 p-3 text-sm font-semibold">Product cost is empty, so the margin and breakeven figures above are too optimistic. Fill in your real costs.</p>}
       <Panel title="Unit economics">
         <AdminForm hideSubmit={!canEdit} submitLabel="Save numbers" action={(_p, f) => saveItemAction({ id: itemId, economics: Object.fromEntries([...MONEY_FIELDS, ...RATE_FIELDS].map(([k]) => [k, Number(str(f, k).replace(",", ".")) || 0])) })}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onInput={(e) => {

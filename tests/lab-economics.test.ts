@@ -29,6 +29,7 @@ describe("COD unit economics", () => {
   });
   it("applies the kill / keep / scale rules", () => {
     expect(decide([], { ...e, sellPrice: 0 }).title).toBe("Fix the numbers first");
+    expect(decide([], { ...e, productCost: 0 }).title).toBe("Fix the numbers first");
     expect(decide([row({ spend: 5000, leads: 5 })], e).verdict).toBe("collect");
     expect(decide([row({ spend: 20000 })], e).verdict).toBe("kill");
     expect(decide([row({ spend: 25 * 1000, leads: 25 })], e).verdict).toBe("scale");
