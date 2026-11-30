@@ -3,7 +3,7 @@ import { z } from "zod";
 import { fileUrl } from "@/lib/storage";
 import { addAssetAction, addLinkAction, addResultAction, createProductFromItemAction, deleteItemAction, removeEntryAction, saveChecklistAction, saveCreativeAction, saveItemAction } from "@/features/lab/actions";
 import { getLabItem, listLabItems } from "@/features/lab/server";
-import { decide, totals, unitMath, type Economics } from "@/features/lab/economics";
+import { decide, funnel, planVerdict, totals, unitMath, type Economics } from "@/features/lab/economics";
 import { LAB_STATUSES, VIDEO_MAX } from "@/features/lab/constants";
 import { checklistInput, creativeInput, httpUrl, itemInput, linkInput, removeInput, resultInput } from "@/features/lab/schema";
 import { tool, ToolError } from "../protocol";
@@ -12,23 +12,25 @@ import { overallScore } from "@/features/lab/score";
 
 const itemId = z.string().min(1).max(40);
 
-async function numbers(e: Economics) {
+async function numbers(e: Economics, leads = 100) {
   const { major } = await money();
   const m = unitMath(e);
   return {
-    economics: { productCost: major(e.productCost), shipping: major(e.shipping), confirmationFee: major(e.confirmationFee), packaging: major(e.packaging), returnCost: major(e.returnCost), sellPrice: major(e.sellPrice), confirmRate: e.confirmRate, deliveryRate: e.deliveryRate },
+    economics: { productCost: major(e.productCost), shipping: major(e.shipping), confirmationFee: major(e.confirmationFee), packaging: major(e.packaging), returnCost: major(e.returnCost), sellPrice: major(e.sellPrice), confirmRate: e.confirmRate, deliveryRate: e.deliveryRate, cpl: major(e.cpl), otherCosts: e.otherCosts.map((c) => ({ ...c, amount: major(c.amount) })) },
+    verdict: planVerdict(e),
+    earnings: (({ revenue, ads, other, profit, roas }) => ({ leads, revenue: major(revenue), adSpend: major(ads), otherCosts: major(other), netProfit: major(profit), roas }))(funnel(e, leads)),
     breakeven: { marginPerDelivery: major(m.margin), maxCostPerLead: major(m.breakevenCpl), maxCostPerDelivery: major(m.breakevenCpa) },
   };
 }
 
-async function view(idValue: string) {
+async function view(idValue: string, leads?: number) {
   const item = await getLabItem(idValue);
   if (!item) throw new ToolError("Product Lab item not found");
   const { currency, major } = await money();
   const t = totals(item.results, item.economics);
   const { economics, linkList, creativeList, assets, results, noteList, adList, scorecard, ...rest } = item;
   return {
-    ...rest, currency, ...(await numbers(economics)),
+    ...rest, currency, ...(await numbers(economics, leads)),
     links: linkList, creatives: creativeList, ads: adList, notesList: noteList, scorecard, overall: overallScore(scorecard),
     assets: assets.map((a) => ({ ...a, url: a.kind === "video_url" ? a.ref : fileUrl(a.ref) })),
     results: results.map((r) => ({ ...r, spend: major(r.spend), revenue: major(r.revenue) })),
@@ -43,7 +45,7 @@ export const labTools = [
     const { major } = await money();
     return (await listLabItems(a)).map((i) => ({ id: i.id, name: i.name, niche: i.niche, status: i.status, priority: i.priority, score: i.score, ads: i.ads, notes: i.noteCount, adSignal: i.ads ? i.strength.label : null, startDate: i.startDate, endDate: i.endDate, productId: i.productId, spend: major(i.totals.spend), leads: i.totals.leads, advice: decide(i.totals.leads || i.totals.spend ? [i.totals] : [], i.economics).title }));
   }),
-  tool("lab_get", "read", `One lab item with links, creatives, pictures, results and the computed numbers. Videos can be uploaded in the admin (max ${VIDEO_MAX / 1024 / 1024} MB); here, add video links.`, z.object({ id: itemId }), async (a) => view(a.id)),
+  tool("lab_get", "read", `One lab item with links, creatives, pictures, results and the computed numbers. Videos can be uploaded in the admin (max ${VIDEO_MAX / 1024 / 1024} MB); here, add video links.`, z.object({ id: itemId, leads: z.number().int().min(1).max(1_000_000).optional().describe("Leads to project earnings for (default 100)") }), async (a) => view(a.id, a.leads)),
   tool("lab_save_item", "write", "Add a product to the lab (no id) or change one (with id): stage, priority, dates, notes, linked product and unit economics.", itemInput, async (a) => view(check(await saveItemAction(a)).id!)),
   tool("lab_add_link", "write", "Save a competitor, supplier, ad library, landing page or inspiration link.", linkInput, async (a) => ({ entryId: check(await addLinkAction(a)).id })),
   tool("lab_add_media", "write", "Attach a picture (url or base64), an existing media key, or a video link.", imageSource.extend({ itemId, key: z.string().max(200).optional(), videoUrl: httpUrl.optional() }), async ({ itemId: item, key, videoUrl, ...src }) => {

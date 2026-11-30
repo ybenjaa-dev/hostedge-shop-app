@@ -79,6 +79,7 @@ The protocol has no server-initiated messages here: `GET` and `DELETE` answer 40
 ## Product Lab research
 
 - **Start with** `lab_get_full_item`: one call returns the product with numbers, scorecard, ads, notes, links, ad copy and results, plus a markdown summary.
+- **Economics** (`lab_save_item` → `economics`): costs, rates, `cpl` (ad cost per lead) and `otherCosts` (`{name, amount, basis: lead|confirmed|delivered|fixed}`, replaces the list). Reads return a verdict and projected earnings (100 leads by default; `lab_get` takes `leads` for any number).
 - **Compare** 2–5 products with `lab_compare` (structured facts and a markdown table).
 - **Notes** have a type (`research`, `competitor`, `supplier`, `creative`, `learning`, `decision`), a markdown body, tags and a pin. Notes written over MCP are marked as AI with the token's name.
 - **Scorecard** (`lab_set_score`): demand, margin, competition, wow, logistics, compliance, each 1–5 with a reason; 5 is always the good end.

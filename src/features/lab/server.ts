@@ -178,9 +178,11 @@ export async function saveLabItem(input: ItemInput): Promise<string> {
   let economics = prev?.economics ?? parseEconomics({});
   if (input.economics) {
     const cur = (await getSettings()).store.currency;
+    const { otherCosts, ...numbers } = input.economics;
     const patch: Record<string, number> = {};
-    for (const [k, v] of Object.entries(input.economics)) if (v !== undefined) patch[k] = k === "confirmRate" || k === "deliveryRate" ? v : toMinor(v.toFixed(3), cur);
-    economics = parseEconomics({ ...economics, ...patch });
+    for (const [k, v] of Object.entries(numbers)) if (v !== undefined) patch[k] = k === "confirmRate" || k === "deliveryRate" ? v : toMinor(v.toFixed(3), cur);
+    const others = otherCosts?.map((c) => ({ ...c, amount: toMinor(c.amount.toFixed(3), cur) }));
+    economics = parseEconomics({ ...economics, ...patch, ...(others ? { otherCosts: others } : {}) });
   }
   const vals = [name, input.niche ?? prev?.niche ?? "", input.status ?? prev?.status ?? "idea", input.priority ?? prev?.priority ?? 2, start, end, input.notes ?? prev?.notes ?? "", JSON.stringify(economics), productId];
   const now = Date.now();

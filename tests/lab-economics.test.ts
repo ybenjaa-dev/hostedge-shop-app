@@ -3,7 +3,7 @@ import { decide, parseEconomics, totals, unitMath, type Economics, type ResultRo
 import { parseRange, sniffVideo } from "@/features/lab/video";
 
 // 200 sale, 60 product, 30 delivery, 5 packaging, 5 confirmation, 10 return (minor units)
-const e: Economics = { sellPrice: 20000, productCost: 6000, shipping: 3000, packaging: 500, confirmationFee: 500, returnCost: 1000, confirmRate: 50, deliveryRate: 60 };
+const e: Economics = { sellPrice: 20000, productCost: 6000, shipping: 3000, packaging: 500, confirmationFee: 500, returnCost: 1000, confirmRate: 50, deliveryRate: 60, cpl: 0, otherCosts: [] };
 const row = (o: Partial<ResultRow>): ResultRow => ({ spend: 0, leads: 0, confirmed: 0, delivered: 0, returned: 0, revenue: 0, ...o });
 
 describe("COD unit economics", () => {
@@ -57,5 +57,47 @@ describe("lab video helpers", () => {
     expect(parseRange("bytes=-10", 100)).toEqual({ offset: 90, length: 10 });
     expect(parseRange("bytes=200-", 100)).toBeNull();
     expect(parseRange(null, 100)).toBeNull();
+  });
+});
+
+import { funnel, leadsForProfit, planVerdict, priceWhatIf, requirements, scenarios } from "@/features/lab/economics";
+
+describe("economics planning helpers", () => {
+  const e: Economics = { sellPrice: 24900, productCost: 7500, shipping: 3500, packaging: 500, confirmationFee: 1000, returnCost: 1500, confirmRate: 60, deliveryRate: 65, cpl: 2000, otherCosts: [] };
+  const withOther: Economics = { ...e, otherCosts: [{ name: "fee", amount: 100, basis: "lead" }, { name: "call", amount: 200, basis: "confirmed" }, { name: "cod", amount: 300, basis: "delivered" }, { name: "samples", amount: 30000, basis: "fixed" }] };
+  it("funnel agrees with unit math, other costs and ads included", () => {
+    for (const x of [e, withOther]) {
+      const f = funnel(x, 1000, 0);
+      const fixed = x.otherCosts.reduce((n, c) => n + (c.basis === "fixed" ? c.amount : 0), 0);
+      expect(Math.abs((f.profit + fixed) / 1000 - unitMath(x).breakevenCpl)).toBeLessThanOrEqual(1);
+    }
+    expect(funnel(e, 100).ads).toBe(200_000);
+    expect(funnel(withOther, 100).other).toBe(10_000 + 12_000 + 11_700 + 30_000);
+  });
+  it("parses and keeps other costs", () => {
+    const parsed = parseEconomics(JSON.stringify({ ...withOther, otherCosts: [...withOther.otherCosts, { name: "bad", amount: -1, basis: "lead" }, { name: "bad", amount: 1, basis: "nope" }] }));
+    expect(parsed.otherCosts).toHaveLength(4);
+  });
+  it("orders scenarios and prices", () => {
+    const [low, mid, high] = scenarios(e);
+    expect(low!.funnel.profit).toBeLessThan(mid!.funnel.profit);
+    expect(mid!.funnel.profit).toBeLessThan(high!.funnel.profit);
+    expect(priceWhatIf(e)[2]!.sellPrice).toBe(24900);
+  });
+  it("says what it takes to break even and reach a target", () => {
+    const need = requirements(e);
+    expect(Math.abs(funnel({ ...e, sellPrice: need.minPrice! }, 1000).profit)).toBeLessThan(1000);
+    expect(need.minDeliveryRate).toBeLessThan(e.deliveryRate);
+    const goal = leadsForProfit(withOther, 100_000)!;
+    expect(funnel(withOther, goal.leads).profit).toBeGreaterThanOrEqual(99_000);
+    expect(leadsForProfit({ ...e, cpl: 100_000 }, 1)).toBeNull();
+  });
+  it("gives a Good / Borderline / Not good verdict", () => {
+    expect(planVerdict({ ...e, productCost: 0 }).tone).toBe("empty");
+    expect(planVerdict({ ...e, productCost: 30000 }).title).toBe("Not good");
+    expect(planVerdict({ ...e, cpl: unitMath(e).breakevenCpl + 1 }).title).toBe("Not good");
+    expect(planVerdict({ ...e, cpl: 0 }).title).toBe("Borderline");
+    expect(planVerdict({ ...e, cpl: Math.round(unitMath(e).breakevenCpl * 0.9) }).title).toBe("Borderline");
+    expect(planVerdict(e).title).toBe("Good");
   });
 });

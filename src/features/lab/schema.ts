@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COST_BASES } from "./economics";
 import { AD_STATUSES, CREATIVE_STATUSES, LAB_STATUSES, LANGUAGES, LINK_TYPES, NOTE_TYPES, PLATFORMS } from "./constants";
 import { QUICK_KINDS } from "./classify";
 import { CRITERION_IDS } from "./score";
@@ -14,6 +15,8 @@ export const httpUrl = z.string().trim().max(1000).refine((v) => /^https?:\/\/[^
 export const economicsInput = z.object({
   productCost: money, shipping: money, confirmationFee: money, packaging: money, returnCost: money, sellPrice: money,
   confirmRate: rate, deliveryRate: rate,
+  cpl: money.describe("Expected ad cost per lead"),
+  otherCosts: z.array(z.object({ name: z.string().trim().max(60), amount: money, basis: z.enum(COST_BASES) })).max(20).describe("Extra costs; replaces the whole list"),
 }).partial();
 
 export const itemInput = z.object({

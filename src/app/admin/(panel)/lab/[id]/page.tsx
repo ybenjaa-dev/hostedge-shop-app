@@ -20,7 +20,8 @@ import { ScorecardForm } from "@/features/lab/components/scorecard";
 import { QuickAdd } from "@/features/lab/components/quick-add";
 import { Creatives, Links } from "@/features/lab/components/entries";
 import { LabMedia } from "@/features/lab/components/media";
-import { EconomicsForm, Results } from "@/features/lab/components/numbers";
+import { Results } from "@/features/lab/components/numbers";
+import { EconomicsForm } from "@/features/lab/components/economics-form";
 import { Checklist } from "@/features/lab/components/checklist";
 
 export const metadata = { title: "Product Lab" };
