@@ -21,6 +21,7 @@ export function ownerText(t: TFn, s: Settings, lang: Lang): TFn {
     "home.featured": titles.featured,
     "home.bestsellers": titles.bestsellers,
     "home.reviews": titles.reviews,
+    "lux.signature": titles.featured, // the watch theme's name for its featured shelf
   };
   for (const prefix of ["how", "lux.how"]) {
     map[`${prefix}.title`] = how.title;

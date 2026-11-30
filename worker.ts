@@ -31,8 +31,8 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   headers.delete("x-seo-lang");
   if (lang && isPage) headers.set("x-seo-lang", lang);
   if (lang && isPage) headers.set("cookie", withCookie(headers.get("cookie"), "lang", lang));
-  // the admin needs the path header too (its language and fresh settings depend on it)
-  if (!lang && !m && !isPage) return openNext.fetch(path.startsWith("/admin") ? new Request(request, { headers }) : request, env, ctx);
+  // every branch forwards the rewritten headers, so a client can never supply x-seo-* itself (the admin also relies on the path)
+  if (!lang && !m && !isPage) return openNext.fetch(new Request(request, { headers }), env, ctx);
   url.pathname = path;
   const init = { method: request.method, headers, redirect: "manual", cf: (request as unknown as { cf?: unknown }).cf, duplex: "half",
     body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body } as RequestInit;

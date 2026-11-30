@@ -21,13 +21,15 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
   return { ok: count <= limit, remaining: Math.max(0, limit - count), retryAfter: Math.ceil(((row?.reset_at ?? reset) - now) / 1000) };
 }
 
+/** `x-forwarded-for` is whatever the client typed, so it only counts in local development; Cloudflare always sets `cf-connecting-ip`. */
+const ipOf = (h: Headers) => h.get("cf-connecting-ip") ?? (process.env.NODE_ENV === "production" ? undefined : h.get("x-forwarded-for")?.split(",")[0]?.trim()) ?? "0.0.0.0";
+
 export async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0.0.0.0";
+  return ipOf(await headers());
 }
 
 export function ipFromRequest(req: Request): string {
-  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0.0.0.0";
+  return ipOf(req.headers);
 }
 
 /** Housekeeping: drop expired counters (called opportunistically from cron). */
