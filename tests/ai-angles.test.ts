@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = vi.hoisted(() => ({ rows: new Map<string, string>(), queries: [] as string[], angle: null as Record<string, unknown> | null }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "s.test", "x-forwarded-proto": "https" }) }));
 vi.mock("@/lib/settings", () => ({ getRaw: async (k: string) => store.rows.get(k) ?? null, setRaw: async (k: string, v: string) => void store.rows.set(k, v) }));
 vi.mock("@/features/orders/service", () => ({ getInstallSecret: async () => "test-install-secret" }));
 vi.mock("@/db/ensure-schema", () => ({ ensureSchema: async () => {} }));
@@ -127,7 +128,7 @@ describe("angle pages", () => {
     expect(store.queries[0]).toContain("a.status = 'published' AND p.status = 'published'");
   });
   it("keeps angle pages out of search engines", async () => {
-    expect(await angleMetadata("gift")).toEqual({ robots: { index: false, follow: true }, alternates: { canonical: "/p/blocks" } });
+    expect(await angleMetadata("gift")).toEqual({ robots: { index: false, follow: true }, alternates: { canonical: "https://s.test/p/blocks" } });
     expect(await angleMetadata("blocks")).toEqual({});
   });
   it("reads the page an order came from and counts per page", () => {

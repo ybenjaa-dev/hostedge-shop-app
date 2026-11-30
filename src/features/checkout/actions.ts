@@ -11,13 +11,15 @@ import { newId } from "@/lib/id";
 import { getSettings } from "@/lib/settings";
 import { quoteInputSchema } from "@/features/orders/schema";
 import { attributeOrder } from "@/features/angles/storefront";
+import { ANGLE_COOKIE } from "@/features/angles/content";
 import { deviceClass, parseLines, sourceLabel } from "@/features/abandoned/lib";
 
 export async function placeOrder(payload: unknown): Promise<CreateOrderResult> {
   try {
     const h = await headers();
-    const result = await createOrder(payload, { ip: await clientIp(), ua: h.get("user-agent"), vid: (await cookies()).get("he_vid")?.value ?? null });
-    if (result.ok) await attributeOrder(result.orderId, h.get("referer")).catch((e) => console.error("attributeOrder", e));
+    const jar = await cookies();
+    const result = await createOrder(payload, { ip: await clientIp(), ua: h.get("user-agent"), vid: jar.get("he_vid")?.value ?? null });
+    if (result.ok) await attributeOrder(result.orderId, h.get("referer"), jar.get(ANGLE_COOKIE)?.value).catch((e) => console.error("attributeOrder", e));
     return result;
   } catch (e) {
     console.error("placeOrder", e);

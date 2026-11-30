@@ -65,3 +65,13 @@ export function slugFromPageUrl(url: string | null | undefined): string | null {
     return m ? decodeURIComponent(m[1]!) : null;
   } catch { return null; }
 }
+
+export const ANGLE_COOKIE = "he_angle";
+const COOKIE_SLUG = /^[^\s,;=/]{1,120}$/;
+/** Angle pages a visitor opened, newest first. */
+export const cookieSlugs = (value: string | null | undefined): string[] =>
+  (value ?? "").split(",").flatMap((v) => { try { const s = decodeURIComponent(v); return COOKIE_SLUG.test(s) ? [s] : []; } catch { return []; } }).slice(0, 5);
+
+/** Where an order may have come from, most reliable first: the page it was placed on, then the angle pages visited before (cart checkout). */
+export const orderPageSlugs = (referer: string | null | undefined, cookie: string | null | undefined): string[] =>
+  [...new Set([slugFromPageUrl(referer), ...cookieSlugs(cookie)].filter((s): s is string => !!s))];
