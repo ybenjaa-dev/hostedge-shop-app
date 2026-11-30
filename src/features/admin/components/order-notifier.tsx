@@ -139,7 +139,7 @@ export function OrderNotifier({ onPending, userKey, canOrders }: { onPending: (n
       <button ref={bell} type="button" onClick={() => setOpen((o) => !o)} className="btn btn-ghost btn-sm relative" aria-haspopup="dialog" aria-expanded={open} aria-controls="bell-panel"
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} title={muted ? "Notifications (order sound is off)" : "Notifications"}>
         {muted ? <BellOff className="size-4" aria-hidden /> : <Bell className="size-4" aria-hidden />}
-        {unread > 0 && <span className="num absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-danger text-[10px] font-extrabold leading-none text-white">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="num absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-danger text-[10px] font-extrabold leading-none text-white">{bellCount(unread)}</span>}
       </button>
       {open && (
         <div id="bell-panel" ref={panel} tabIndex={-1} role="dialog" aria-label="Notifications"
