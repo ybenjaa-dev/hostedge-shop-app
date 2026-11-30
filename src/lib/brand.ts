@@ -6,4 +6,7 @@ export const BRAND = {
   icon: "/brand/heritage-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
   themeClass: "",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: true, phone: true, searchCategories: true },
+  footer: { categories: true, backToTop: true, layoutExtras: false },
 };

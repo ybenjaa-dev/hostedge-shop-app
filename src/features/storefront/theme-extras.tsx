@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { tr, type Lang } from "@/lib/i18n-core";
 import type { Settings } from "@/lib/settings";
-import { headerCss } from "./owner-settings";
+import { footerCss, headerCss } from "./owner-settings";
 
-export function HeaderToggles({ header }: { header: Settings["header"] }) {
-  const css = headerCss(header);
+export function HeaderToggles({ header, footer }: { header: Settings["header"]; footer: Settings["footer"] }) {
+  const css = headerCss(header) + footerCss(footer);
   return css ? <style>{css}</style> : null;
 }
 

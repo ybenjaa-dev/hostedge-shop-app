@@ -5,5 +5,8 @@ export const BRAND = {
   logo: "",
   icon: "/brand/apex-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
-  themeClass: "v17",
+  themeClass: "sp",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: false, phone: false, searchCategories: false },
+  footer: { categories: true, backToTop: true, layoutExtras: true },
 };

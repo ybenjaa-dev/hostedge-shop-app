@@ -11,6 +11,8 @@ import { extraCss, type Extra } from "@/lib/appearance-extra";
 import { googleFontsUrl } from "@/lib/fonts";
 import { onColor } from "@/lib/color";
 import { BRAND } from "@/lib/brand";
+import { footerCss, footerSettings, headerCss, ownerFooterText } from "@/features/storefront/owner-settings";
+import { FooterExtras } from "@/features/storefront/theme-extras";
 import type { I18n, Lang } from "@/lib/i18n-core";
 import type { Settings } from "@/lib/settings";
 import { useBrandFonts } from "./font-picker";
@@ -45,11 +47,12 @@ function brandCss(b: AppearanceState["branding"], rtl: boolean): string {
 
 /** Outlines and labels for the click-to-select regions. Lives inside the preview document only. */
 function studioCss(selected: string): string {
-  const sel = selected === "header" ? "header" : selected === "announcement" ? "header .topbar" : selected === "branding" ? 'header a[href="/"]' : `[data-region="${selected}"]`;
+  const h = ":is(header,[data-site-header])";
+  const sel = selected === "header" ? h : selected === "announcement" ? `${h} .topbar` : selected === "branding" ? `${h} a[href="/"]` : `[data-region="${selected}"]`;
   return `
-[data-region],header,header .topbar,header a[href="/"]{cursor:pointer}
+[data-region],${h},${h} .topbar,${h} a[href="/"]{cursor:pointer}
 [data-region]{position:relative}
-[data-region]:hover,header:hover,header .topbar:hover{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:-2px}
+[data-region]:hover,${h}:hover,${h} .topbar:hover{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:-2px}
 ${sel}{outline:2px solid var(--brand)!important;outline-offset:-2px}
 header::before{content:"Header"}
 [data-region]::before{content:attr(data-label)}
@@ -129,7 +132,7 @@ export function StorePreview({ v, data, lang, width, slide, edit }: { v: Appeara
   // bring the selected region (or hero slide) into view when it is chosen from the panel
   useEffect(() => {
     const r = root.current; if (!r || !edit.selected) return;
-    const target = edit.selected === "announcement" ? r.querySelector("header") : edit.selected === "header" || edit.selected === "branding" ? null : r.querySelector(`[data-region="${edit.selected}"]`);
+    const target = edit.selected === "announcement" ? r.querySelector("header,[data-site-header]") : edit.selected === "header" || edit.selected === "branding" ? null : r.querySelector(`[data-region="${edit.selected}"]`);
     target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [edit.selected]);
   useEffect(() => {
@@ -173,15 +176,17 @@ export function StorePreview({ v, data, lang, width, slide, edit }: { v: Appeara
     if (tool) { act(tool.dataset.act!, tool.dataset.id!); return; }
     const top = el.closest(".topbar");
     const id = top ? (el.closest("a,button") ? "header" : "announcement")
-      : el.closest('header a[href="/"]') ? "branding"
-      : el.closest("header") ? "header"
+      : el.closest(':is(header,[data-site-header]) a[href="/"]') ? "branding"
+      : el.closest("header,[data-site-header]") ? "header"
       : el.closest("[data-region]")?.getAttribute("data-region") ?? "";
     edit.select(id);
   };
+  // themes get the owner's footer and header choices from their shop layout; other components apply them themselves
+  const themed = BRAND.footer.layoutExtras;
   const head = (
     <>
       <link rel="stylesheet" href={googleFontsUrl(v.branding.fontLatin, v.branding.fontArabic)} />
-      <style>{brandCss(v.branding, dir === "rtl")}{extraCss(v.extra)}{studioCss(edit.selected || "-")}</style>
+      <style>{brandCss(v.branding, dir === "rtl")}{extraCss(v.extra)}{studioCss(edit.selected || "-")}{BRAND.themeClass ? headerCss(v.header) + footerCss(v.footer) : ""}</style>
     </>
   );
 
@@ -190,7 +195,10 @@ export function StorePreview({ v, data, lang, width, slide, edit }: { v: Appeara
       <div ref={root} className={BRAND.themeClass || "v4"} onClickCapture={onClickCapture} onSubmitCapture={(e) => e.preventDefault()} onAuxClickCapture={(e) => e.preventDefault()}>
         <SiteHeader s={s} lang={lang} t={t} categories={cats} />
         <main id="main"><HomeView s={s} lang={lang} t={t} codMode={s.checkout.codMode} data={data} wrap={wrap} /></main>
-        <div data-region="footer" data-label={LABELS.footer}><SiteFooter s={s} lang={lang} t={t} pages={data.pages} {...{ categories: cats }} /></div>
+        <div data-region="footer" data-label={LABELS.footer}>
+          <SiteFooter s={themed ? footerSettings(s) : s} lang={lang} t={themed ? ownerFooterText(t, s, lang) : t} pages={themed && !s.footer.showPages ? [] : data.pages} {...{ categories: cats }} />
+          {themed && <FooterExtras s={s} lang={lang} />}
+        </div>
       </div>
     </PreviewFrame>
   );

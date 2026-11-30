@@ -44,13 +44,13 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
 
   return (
     <>
-      <aside className="nh-side" aria-label="Main">
+      <aside data-site-header className="nh-side" aria-label="Main">
         <Link href="/" aria-label={s.store.name} className="block text-[2rem]">{wordmark("text-[2.15rem]")}</Link>
         <p className="micro mt-3">{t("home.kicker")}</p>
         <div className="mt-12 flex flex-1 flex-col">{body("d")}</div>
       </aside>
 
-      <div className="nh-topbar sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+      <div data-site-header className="nh-topbar sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto grid h-14 max-w-3xl grid-cols-[1fr_auto_1fr] items-center px-4">
           <div><MobileNav label={t("nav.menu")} closeLabel={t("cod.close")}>
             <Link href="/" className="mb-1 block">{wordmark("text-3xl")}</Link>

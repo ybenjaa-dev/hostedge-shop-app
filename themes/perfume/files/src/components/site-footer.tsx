@@ -21,8 +21,8 @@ export function SiteFooter({ s, lang, t, pages }: { s: Settings; lang: Lang; t: 
         <p className="heading text-center text-4xl italic sm:text-5xl">{logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt={s.store.name} className="brand-logo h-12 w-auto brightness-0 invert" /> : s.store.name}</p>
         {(tr(s.footer.text, lang) || tr(s.store.tagline, lang)) && <p className="mx-auto mt-3 max-w-lg text-center text-white/70">{tr(s.footer.text, lang) || tr(s.store.tagline, lang)}</p>}
         <div className="mt-10 grid gap-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-3">
-          <div><h2 className="eyebrow mb-4">{t("footer.pages")}</h2><ul className="space-y-2.5 text-sm">{pages.map((p) => <li key={p.slug}><Link href={`/page/${p.slug}`} className={a}>{tr(p.title, lang)}</Link></li>)}<li><Link href="/track" className={a}>{t("nav.track")}</Link></li></ul></div>
-          <div><h2 className="eyebrow mb-4">{t("footer.contact")}</h2>
+          <div data-fc="pages"><h2 className="eyebrow mb-4">{t("footer.pages")}</h2><ul className="space-y-2.5 text-sm">{pages.map((p) => <li key={p.slug}><Link href={`/page/${p.slug}`} className={a}>{tr(p.title, lang)}</Link></li>)}<li><Link href="/track" className={a}>{t("nav.track")}</Link></li></ul></div>
+          <div data-fc="contact"><h2 className="eyebrow mb-4">{t("footer.contact")}</h2>
             <ul className="space-y-2.5 text-sm text-white/80">
               {s.store.phones.filter(Boolean).map((p) => (<li key={p} className="flex items-center gap-2"><Phone className="size-4 shrink-0" /><a href={`tel:+${p.replace(/\D/g, "")}`} dir="ltr" className={a}>{formatPhoneIntl(p.replace(/\D/g, ""))}</a></li>))}
               {s.store.whatsapp && <li className="flex items-center gap-2"><MessageCircle className="size-4 shrink-0" /><a href={whatsappLink(s.store.whatsapp)} target="_blank" rel="noopener noreferrer" className={a}>{t("common.whatsapp")}</a></li>}
@@ -30,7 +30,7 @@ export function SiteFooter({ s, lang, t, pages }: { s: Settings; lang: Lang; t: 
               {tr(s.store.address, lang) && <li className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0" />{tr(s.store.address, lang)}</li>}
               {tr(s.store.hours, lang) && <li className="flex items-start gap-2"><Clock className="mt-0.5 size-4 shrink-0" />{tr(s.store.hours, lang)}</li>}
             </ul></div>
-          <div><h2 className="eyebrow mb-4">{t("footer.follow")}</h2>
+          <div data-fc="social"><h2 className="eyebrow mb-4">{t("footer.follow")}</h2>
             <div className="flex flex-wrap gap-2">{socials.filter(([u]) => u).map(([u, Icon, label]) => <a key={label} href={u} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-11 place-items-center rounded-full border border-white/25 transition hover:bg-white hover:text-black"><Icon className="size-4" /></a>)}</div>
             </div>
         </div>

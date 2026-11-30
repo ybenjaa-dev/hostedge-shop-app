@@ -22,21 +22,21 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">{tr(s.footer.text, lang) || tr(s.store.tagline, lang) || t("home.storyD")}</p>
         </div>
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
-          <div>
+          <div data-fc="categories">
             <h2 className={h}>{t("nav.collections")}</h2>
             <ul className="space-y-2 text-sm">
               <li><Link href="/shop" className={a}>{t("nav.shop")}</Link></li>
               {(categories ?? []).map((c) => <li key={c.slug}><Link href={`/category/${c.slug}`} className={a}>{tr(c.name, lang)}</Link></li>)}
             </ul>
           </div>
-          <div>
+          <div data-fc="pages">
             <h2 className={h}>{t("footer.pages")}</h2>
             <ul className="space-y-2 text-sm">
               {pages.map((p) => <li key={p.slug}><Link href={`/page/${p.slug}`} className={a}>{tr(p.title, lang)}</Link></li>)}
               <li><Link href="/track" className={a}>{t("nav.track")}</Link></li>
             </ul>
           </div>
-          <div className="col-span-2 sm:col-span-1">
+          <div data-fc="contact" className="col-span-2 sm:col-span-1">
             <h2 className={h}>{t("footer.showroom")}</h2>
             <ul className="space-y-2 text-sm text-muted">
               {tr(s.store.address, lang) && <li>{tr(s.store.address, lang)}</li>}
@@ -50,7 +50,7 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
       </div>
       <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-xs text-muted">
         <p>© {new Date().getFullYear()} {s.store.name}. {t("footer.rights")}</p>
-        <div className="flex gap-4">
+        <div data-fc="social" className="flex gap-4">
           {socials.filter(([u]) => u).map(([u, Icon, label]) => <a key={label} href={u} target="_blank" rel="noopener noreferrer" aria-label={label} className="text-muted hover:text-brand"><Icon className="size-4" /></a>)}
         </div>
       </div>

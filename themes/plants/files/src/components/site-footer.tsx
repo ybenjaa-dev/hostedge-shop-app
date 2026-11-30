@@ -29,11 +29,11 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
               <p className="display text-4xl text-[#fffdf6] sm:text-6xl">{s.store.name}</p>
               <p className="mt-2 flex max-w-md items-center gap-2 text-[#cfe6c3]"><Sparkle className="size-5 shrink-0" />{tr(s.footer.text, lang) || tr(s.store.tagline, lang) || t("footer.grow")}</p>
             </div>
-            <a href="#main" className="btn btn-accent btn-sm"><ArrowUp className="size-4" aria-hidden />{t("common.skip")}</a>
+            <a data-fc="top" href="#main" className="btn btn-accent btn-sm"><ArrowUp className="size-4" aria-hidden />{t("common.skip")}</a>
           </div>
 
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr]">
-            <div>
+            <div data-fc="categories">
               <h2 className={h}>{t("footer.explore")}</h2>
               <ul className="flex flex-wrap gap-2">
                 <li><Link href="/shop" className={pill}>{t("nav.shop")}</Link></li>
@@ -41,20 +41,20 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
               </ul>
             </div>
             <div>
-              <h2 className={h}>{t("footer.pages")}</h2>
+              <div data-fc="pages"><h2 className={h}>{t("footer.pages")}</h2>
               <ul className="flex flex-wrap gap-2">
                 {pages.map((p) => <li key={p.slug}><Link href={`/page/${p.slug}`} className={pill}>{tr(p.title, lang)}</Link></li>)}
                 <li><Link href="/track" className={pill}>{t("nav.track")}</Link></li>
-              </ul>
+              </ul></div>
               {socials.some(([u]) => u) && (
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div data-fc="social" className="mt-5 flex flex-wrap gap-2">
                   {socials.filter(([u]) => u).map(([u, Icon, label]) => (
                     <a key={label} href={u} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-10 place-items-center rounded-full border-2 border-[#1f3d2b] bg-[#ffc83d] text-[#1f3d2b] shadow-[2px_2px_0_#9bd36a] transition hover:-translate-y-0.5 hover:bg-[#ff6b4a] hover:text-white"><Icon className="size-4" /></a>
                   ))}
                 </div>
               )}
             </div>
-            <div>
+            <div data-fc="contact">
               <h2 className={h}>{t("footer.contact")}</h2>
               <ul className="grid gap-2">
                 {s.store.phones.filter(Boolean).map((p) => <li key={p} className={contact}><Phone className="mt-0.5 size-4 shrink-0 text-[#ffc83d]" /><a href={`tel:+${p.replace(/\D/g, "")}`} dir="ltr" className="hover:underline">{formatPhoneIntl(p.replace(/\D/g, ""))}</a></li>)}

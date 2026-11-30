@@ -5,5 +5,8 @@ export const BRAND = {
   logo: "/brand/tiny-tribe.svg",
   icon: "/brand/tiny-tribe-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
-  themeClass: "",
+  themeClass: "v12",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: false, phone: false, searchCategories: false },
+  footer: { categories: false, backToTop: false, layoutExtras: true },
 };

@@ -5,5 +5,8 @@ export const BRAND = {
   logo: "",
   icon: "/brand/aurelle-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
-  themeClass: "v18",
+  themeClass: "v4",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: false, phone: false, searchCategories: false },
+  footer: { categories: true, backToTop: true, layoutExtras: false },
 };

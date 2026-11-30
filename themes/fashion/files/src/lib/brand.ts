@@ -6,4 +6,7 @@ export const BRAND = {
   icon: "/brand/nordique-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
   themeClass: "v7",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: false, phone: false, searchCategories: false },
+  footer: { categories: false, backToTop: false, layoutExtras: true },
 };

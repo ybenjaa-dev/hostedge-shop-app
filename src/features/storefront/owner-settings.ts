@@ -34,7 +34,12 @@ export function ownerText(t: TFn, s: Settings, lang: Lang): TFn {
 }
 
 export const ownerFooterText = (t: TFn, s: Settings, lang: Lang): TFn =>
-  override(t, { "shop.category": s.footer.categoriesTitle, "footer.pages": s.footer.pagesTitle, "footer.contact": s.footer.contactTitle }, lang);
+  override(t, {
+    // each theme names its footer columns with its own dictionary key
+    "shop.category": s.footer.categoriesTitle, "bk.genres": s.footer.categoriesTitle, "nav.collections": s.footer.categoriesTitle, "lux.collections": s.footer.categoriesTitle, "footer.explore": s.footer.categoriesTitle,
+    "footer.pages": s.footer.pagesTitle, "lux.maison": s.footer.pagesTitle,
+    "footer.contact": s.footer.contactTitle, "footer.showroom": s.footer.contactTitle, "lux.concierge": s.footer.contactTitle,
+  }, lang);
 
 /** The settings a themed footer should see: hidden blocks are emptied, so the theme's markup simply has nothing to list. */
 export function footerSettings(s: Settings): Settings {
@@ -46,14 +51,23 @@ export function footerSettings(s: Settings): Settings {
   };
 }
 
+/** Themes mark their header with <header>, or `data-site-header` when it is built from other elements. */
+export const HEADER = ":is(header,[data-site-header])";
+const hide = (selector: string) => `${selector}{display:none!important}`;
+
 /** CSS that hides the header parts the owner switched off, whatever the theme's markup. Built from booleans only. */
 export function headerCss(h: Settings["header"]): string {
-  const hide = (selector: string) => `${selector}{display:none!important}`;
   return [
-    h.utilityBar ? "" : hide("header .topbar"),
-    h.phone ? "" : hide('header a[href^="tel:"]'),
-    h.track ? "" : hide('header a[href$="/track"]'),
-    h.categoryNav ? "" : `@media (min-width:768px){${hide('header nav a[href*="/category/"]')}}`,
-    h.searchCategories ? "" : hide('header form[role="search"] [aria-haspopup="listbox"]'),
+    h.utilityBar ? "" : hide(`${HEADER} .topbar`),
+    h.phone ? "" : hide(`${HEADER} a[href^="tel:"]`),
+    h.track ? "" : hide(`${HEADER} a[href$="/track"]`),
+    h.categoryNav ? "" : `@media (min-width:768px){${hide(`${HEADER} nav a[href*="/category/"]`)}}`,
+    h.searchCategories ? "" : hide(`${HEADER} form[role="search"] [aria-haspopup="listbox"]`),
   ].join("");
+}
+
+/** Removes whole footer blocks (heading included); theme footers tag them with `data-fc`. */
+export function footerCss(f: Settings["footer"]): string {
+  const off = [["categories", f.showCategories], ["pages", f.showPages], ["contact", f.showContact], ["social", f.showSocial], ["top", f.showBackToTop]] as const;
+  return off.filter(([, on]) => !on).map(([name]) => hide(`footer [data-fc="${name}"]`)).join("");
 }

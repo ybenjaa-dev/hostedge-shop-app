@@ -3,6 +3,7 @@ import { useDirOf } from "@/components/lang-context";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff, Monitor, MousePointerClick, Plus, Smartphone, Tablet, Trash2, AlertTriangle, CheckCircle2, RotateCcw, Palette, PanelTop, Megaphone, ImageIcon, LayoutGrid, ListOrdered, ShieldCheck, PanelBottom } from "lucide-react";
 import { DICT, type DictKey } from "@/lib/dict";
+import { BRAND } from "@/lib/brand";
 import { AdminForm } from "@/features/admin/components/admin-form";
 import { MediaImageInput } from "@/features/media/image-input";
 import { Panel } from "@/features/admin/components/ui";
@@ -289,11 +290,11 @@ export function AppearanceEditor({ initial, original, data, defaultLang }: { ini
           {panel("header", <Panel title="Header">
             <p className="mb-3 text-sm text-muted">Choose what the storefront header shows. The logo and colours are in Branding; phone numbers and WhatsApp are in Settings.</p>
             <div className="space-y-1">
-              <Toggle label="Top utility bar" hint="The dark strip with the announcement, language and theme switchers." checked={v.header.utilityBar} onChange={(x) => set("header", { ...v.header, utilityBar: x })} />
-              <Toggle label="Phone number in the top bar" checked={v.header.phone} onChange={(x) => set("header", { ...v.header, phone: x })} />
+              {BRAND.header.utilityBar && <Toggle label="Top utility bar" hint="The dark strip with the announcement. Language and theme switchers move next to the search when hidden." checked={v.header.utilityBar} onChange={(x) => set("header", { ...v.header, utilityBar: x })} />}
+              {BRAND.header.phone && <Toggle label="Phone number in the header" checked={v.header.phone} onChange={(x) => set("header", { ...v.header, phone: x })} />}
               <Toggle label="“Track my order” link" checked={v.header.track} onChange={(x) => set("header", { ...v.header, track: x })} />
-              <Toggle label="Category navigation bar" hint="The menu row under the search box." checked={v.header.categoryNav} onChange={(x) => set("header", { ...v.header, categoryNav: x })} />
-              <Toggle label="Category dropdown in search" checked={v.header.searchCategories} onChange={(x) => set("header", { ...v.header, searchCategories: x })} />
+              <Toggle label="Category links in the header" hint="The category menu on wider screens." checked={v.header.categoryNav} onChange={(x) => set("header", { ...v.header, categoryNav: x })} />
+              {BRAND.header.searchCategories && <Toggle label="Category dropdown in search" checked={v.header.searchCategories} onChange={(x) => set("header", { ...v.header, searchCategories: x })} />}
             </div>
           </Panel>)}
 
@@ -307,14 +308,14 @@ export function AppearanceEditor({ initial, original, data, defaultLang }: { ini
             <Panel title="Footer text"><LangInputs label="Text under the store name" value={v.footer.text} onChange={(t) => set("footer", { ...v.footer, text: t })} textarea rows={3} max={1000} /></Panel>
             <Panel title="Footer columns">
               <div className="space-y-1">
-                <Toggle label="Categories column" checked={v.footer.showCategories} onChange={(x) => set("footer", { ...v.footer, showCategories: x })} />
+                {BRAND.footer.categories && <Toggle label="Categories column" checked={v.footer.showCategories} onChange={(x) => set("footer", { ...v.footer, showCategories: x })} />}
                 <Toggle label="Information column" hint="Your pages, extra links and “Track my order”." checked={v.footer.showPages} onChange={(x) => set("footer", { ...v.footer, showPages: x })} />
                 <Toggle label="Contact column" checked={v.footer.showContact} onChange={(x) => set("footer", { ...v.footer, showContact: x })} />
                 <Toggle label="Social icons" checked={v.footer.showSocial} onChange={(x) => set("footer", { ...v.footer, showSocial: x })} />
-                <Toggle label="Back-to-top bar" checked={v.footer.showBackToTop} onChange={(x) => set("footer", { ...v.footer, showBackToTop: x })} />
+                {BRAND.footer.backToTop && <Toggle label="Back-to-top link" checked={v.footer.showBackToTop} onChange={(x) => set("footer", { ...v.footer, showBackToTop: x })} />}
               </div>
               <div className="mt-4 space-y-5">
-                <LangInputs label="Categories column title" value={v.footer.categoriesTitle} ph={dflt("shop.category")} max={60} onChange={(t) => set("footer", { ...v.footer, categoriesTitle: t })} />
+                {BRAND.footer.categories && <LangInputs label="Categories column title" value={v.footer.categoriesTitle} ph={dflt("shop.category")} max={60} onChange={(t) => set("footer", { ...v.footer, categoriesTitle: t })} />}
                 <LangInputs label="Information column title" value={v.footer.pagesTitle} ph={dflt("footer.pages")} max={60} onChange={(t) => set("footer", { ...v.footer, pagesTitle: t })} />
                 <LangInputs label="Contact column title" value={v.footer.contactTitle} ph={dflt("footer.contact")} max={60} onChange={(t) => set("footer", { ...v.footer, contactTitle: t })} />
                 <LangInputs label="Copyright line" value={v.footer.copyright} max={200} onChange={(t) => set("footer", { ...v.footer, copyright: t })} ph={() => "© 2026 Your store. All rights reserved."} />

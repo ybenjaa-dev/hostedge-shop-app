@@ -29,7 +29,7 @@ export function SiteFooter({ s, lang, t, pages }: { s: Settings; lang: Lang; t: 
             )}
           </p>
           {(tr(s.footer.text, lang) || tr(s.store.tagline, lang)) && <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#f6efd9]/80">{tr(s.footer.text, lang) || tr(s.store.tagline, lang)}</p>}
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <div data-fc="social" className="mt-5 flex flex-wrap justify-center gap-2.5">
             {socials.filter(([u]) => u).map(([u, Icon, label]) => (
               <a key={label} href={u} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-11 place-items-center rounded-full border border-[#c9a24b] text-[#e3c36f] transition hover:bg-[#c9a24b] hover:text-navy"><Icon className="size-4" /></a>
             ))}
@@ -37,14 +37,14 @@ export function SiteFooter({ s, lang, t, pages }: { s: Settings; lang: Lang; t: 
         </div>
         <div className="rule mx-auto my-10 max-w-3xl px-4"><span className="orn" /></div>
         <div className="mx-auto grid max-w-5xl gap-10 px-6 text-center sm:grid-cols-2 sm:text-start">
-          <div>
+          <div data-fc="pages">
             <h2 className={h}>{t("footer.pages")}</h2>
             <ul className="space-y-2.5 text-[0.95rem]">
               {pages.map((p) => (<li key={p.slug}><Link href={`/page/${p.slug}`} className={link}>{tr(p.title, lang)}</Link></li>))}
               <li><Link href="/track" className={link}>{t("nav.track")}</Link></li>
             </ul>
           </div>
-          <div>
+          <div data-fc="contact">
             <h2 className={h}>{t("footer.contact")}</h2>
             <ul className="space-y-3 text-[0.95rem]">
               {s.store.phones.filter(Boolean).map((p) => (<li key={p} className="flex items-center justify-center gap-2 sm:justify-start"><Phone className="size-4 shrink-0 text-[#c9a24b]" /><a href={`tel:+${p.replace(/\D/g, "")}`} dir="ltr" className={link}>{formatPhoneIntl(p.replace(/\D/g, ""))}</a></li>))}

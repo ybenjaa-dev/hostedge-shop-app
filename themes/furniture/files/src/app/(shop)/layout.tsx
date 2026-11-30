@@ -26,7 +26,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     <StoreProvider value={store}>
       <div className="nh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[200] focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink">{t("common.skip")}</a>
-      <HeaderToggles header={s.header} />
+      <HeaderToggles header={s.header} footer={s.footer} />
       <SiteHeader s={s} lang={lang} t={t} categories={cats.map((c) => ({ slug: c.slug, name: c.name, count: c.count }))} />
       <div className="nh-main">
         {ann && <p className="micro border-b border-line px-4 py-2 text-center">{s.announcement.href ? <a href={s.announcement.href} className="ulink">{ann}</a> : ann}</p>}

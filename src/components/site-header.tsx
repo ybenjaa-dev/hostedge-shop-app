@@ -60,6 +60,7 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
           <Link href="/" aria-label={s.store.name} className="shrink-0">{logoEl}</Link>
           <div className="hidden flex-1 md:block">{searchForm("d")}</div>
           <div className="ms-auto flex items-center gap-2">
+            {!hd.utilityBar && (<><LangSwitcher current={lang} langs={s.store.langs} label={t("nav.language")} /><ThemeToggle className="btn btn-ghost btn-sm !px-2" /></>)}
             {s.store.whatsapp && <p className="hidden text-end text-xs leading-tight text-muted xl:block">{t("common.whatsapp")}<br /><b dir="ltr" className="text-sm text-ink">{formatPhoneIntl(s.store.whatsapp.replace(/\D/g, ""))}</b></p>}
             {!s.checkout.codMode && <CartButton label={t("nav.cart")} />}
           </div>

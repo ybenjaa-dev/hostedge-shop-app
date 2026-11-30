@@ -5,5 +5,8 @@ export const BRAND = {
   logo: "",
   icon: "/brand/nordhaus-icon.svg",
   /** Wrapper class of this storefront's theme (scopes its CSS); lets admin previews look like the real shop. */
-  themeClass: "v16",
+  themeClass: "nh",
+  /** Which Appearance toggles this storefront's header and footer actually have. */
+  header: { utilityBar: false, phone: true, searchCategories: false },
+  footer: { categories: true, backToTop: false, layoutExtras: true },
 };
