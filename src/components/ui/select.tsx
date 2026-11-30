@@ -1,5 +1,5 @@
 "use client";
-import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { Children, Fragment, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { emitValue, useFloating } from "./floating";
 
@@ -51,6 +51,9 @@ export function Select({ children, value, defaultValue, onChange, name, id, form
   const initial = defaultValue !== undefined && known(String(defaultValue)) ? String(defaultValue) : fallback;
   const [inner, setInner] = useState(initial);
   const controlled = value !== undefined;
+  // a saved form comes back with a new default: show it (the form reset alone still holds the old one)
+  const [seen, setSeen] = useState(defaultValue);
+  if (seen !== defaultValue) { setSeen(defaultValue); setInner(initial); }
   const current = controlled ? String(value) : known(inner) ? inner : fallback;
   const selected = options.find((o) => o.value === current);
 
@@ -68,13 +71,20 @@ export function Select({ children, value, defaultValue, onChange, name, id, form
 
   // the form reads this input: keep it equal to what is shown, and follow form.reset()
   useEffect(() => { if (input.current && input.current.value !== current) input.current.value = current; }, [current]);
+  const latest = useRef({ controlled, current });
+  useLayoutEffect(() => { latest.current = { controlled, current }; });
+  // React resets forms after a server action. Read the DOM's default once that is done: it is the newest one the server rendered.
   useEffect(() => {
-    const f = input.current?.form;
-    if (!f || controlled) return;
-    const reset = () => setInner(initial);
+    const el = input.current, f = el?.form;
+    if (!el || !f) return;
+    const reset = () => setTimeout(() => {
+      if (latest.current.controlled) { el.value = latest.current.current; return; }
+      el.value = el.defaultValue;
+      setInner(el.defaultValue);
+    }, 0);
     f.addEventListener("reset", reset);
     return () => f.removeEventListener("reset", reset);
-  }, [controlled, initial]);
+  }, []);
   useEffect(() => { if (open) pop.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [open, active, pop]);
 
   const openList = () => {
@@ -130,8 +140,9 @@ export function Select({ children, value, defaultValue, onChange, name, id, form
   if (!outer.some((t) => /(^|:)!?(w-|flex-|basis-)/.test(t))) outer.push("w-full");
   const listId = `${uid}-list`;
 
+  // an auto-width control must not be squeezed below its label (table cells, toolbars)
   return (
-    <span ref={root} className={`relative block min-w-0 text-start ${outer.join(" ")}`}>
+    <span ref={root} className={`relative block text-start ${outer.some((t) => t.endsWith("w-auto")) ? "min-w-max max-w-full" : "min-w-0"} ${outer.join(" ")}`}>
       <input ref={input} type="text" tabIndex={-1} aria-hidden="true" name={name} form={form} required={required} disabled={disabled} defaultValue={initial}
         onFocus={() => button.current?.focus()} className="pointer-events-none absolute inset-x-0 bottom-0 h-px w-px opacity-0" />
       <button ref={button} type="button" id={id} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
@@ -153,7 +164,7 @@ export function Select({ children, value, defaultValue, onChange, name, id, form
             </div>
           )}
           <ul id={listId} role="listbox" tabIndex={-1} aria-label={aria["aria-label"] ?? title ?? "Options"} onKeyDown={onKey} ref={(el) => { if (el && !withSearch && !el.contains(document.activeElement)) requestAnimationFrame(() => el.focus({ preventScroll: true })); }}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
+            style={{ outline: "none" }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {shown.map((o, i) => (
               <Fragment key={`${o.group ?? ""}:${o.value}`}>
                 {o.group && o.group !== shown[i - 1]?.group && <li role="presentation" className="px-2.5 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-muted">{o.group}</li>}

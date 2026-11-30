@@ -49,8 +49,8 @@ function Calendar({ month, setMonth, sel, onPick, onHover, min, max, focusDay, s
       <div className="mb-2 flex items-center gap-1">
         <button type="button" className="btn btn-ghost btn-sm !px-2" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4 rtl:rotate-180" /></button>
         <div className="flex min-w-0 flex-1 justify-center gap-1">
-          <Select aria-label="Month" className="field !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getMonth()} onChange={(e) => setMonth(new Date(month.getFullYear(), +e.target.value, 1))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</Select>
-          <Select aria-label="Year" className="field num !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getFullYear()} onChange={(e) => setMonth(new Date(+e.target.value, month.getMonth(), 1))}>{(years.includes(month.getFullYear()) ? years : [...years, month.getFullYear()].sort()).map((y) => <option key={y} value={y}>{y}</option>)}</Select>
+          <Select aria-label="Month" searchable={false} className="field !min-h-8 !w-[4.75rem] !gap-1 !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getMonth()} onChange={(e) => setMonth(new Date(month.getFullYear(), +e.target.value, 1))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m.slice(0, 3)}</option>)}</Select>
+          <Select aria-label="Year" searchable={false} className="field num !min-h-8 !w-[5.25rem] !gap-1 !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getFullYear()} onChange={(e) => setMonth(new Date(+e.target.value, month.getMonth(), 1))}>{(years.includes(month.getFullYear()) ? years : [...years, month.getFullYear()].sort()).map((y) => <option key={y} value={y}>{y}</option>)}</Select>
         </div>
         <button type="button" className="btn btn-ghost btn-sm !px-2" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:rotate-180" /></button>
       </div>
@@ -104,6 +104,8 @@ export function DateField({ name, defaultValue = "", label, placeholder = "Selec
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
+  const [seen, setSeen] = useState(defaultValue);
+  if (seen !== defaultValue) { setSeen(defaultValue); setValue(defaultValue); }
   const date = parse(value);
   const time = /T(\d{2}):(\d{2})/.exec(value);
   const [hh, mm] = [time?.[1] ?? "09", time?.[2] ?? "00"];
@@ -113,12 +115,12 @@ export function DateField({ name, defaultValue = "", label, placeholder = "Selec
   const input = useRef<HTMLInputElement>(null);
   const set = useCallback((v: string) => { setValue(v); if (input.current) emitValue(input.current, v); onChange?.(v); }, [onChange]);
   useEffect(() => {
-    const f = input.current?.form;
-    if (!f) return;
-    const reset = () => setValue(defaultValue);
+    const el = input.current, f = el?.form;
+    if (!el || !f) return;
+    const reset = () => setTimeout(() => { el.value = el.defaultValue; setValue(el.defaultValue); }, 0);
     f.addEventListener("reset", reset);
     return () => f.removeEventListener("reset", reset);
-  }, [defaultValue]);
+  }, []);
   const commit = (d: Date, h = hh, m = mm) => set(withTime ? `${iso(d)}T${h}:${m}` : iso(d));
   return (
     <div ref={root} className={`relative ${className}`}>
@@ -138,9 +140,9 @@ export function DateField({ name, defaultValue = "", label, placeholder = "Selec
           {withTime && (
             <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
               <span className="text-xs font-bold uppercase tracking-wide text-muted">Time</span>
-              <Select aria-label="Hour" className="field num !min-h-9 !w-auto !py-0" value={hh} onChange={(e) => commit(date ?? new Date(), e.target.value, mm)}>{Array.from({ length: 24 }, (_, i) => pad(i)).map((h) => <option key={h}>{h}</option>)}</Select>
+              <Select aria-label="Hour" searchable={false} className="field num !min-h-9 !w-20 !py-0" value={hh} onChange={(e) => commit(date ?? new Date(), e.target.value, mm)}>{Array.from({ length: 24 }, (_, i) => pad(i)).map((h) => <option key={h}>{h}</option>)}</Select>
               <span aria-hidden>:</span>
-              <Select aria-label="Minute" className="field num !min-h-9 !w-auto !py-0" value={mm} onChange={(e) => commit(date ?? new Date(), hh, e.target.value)}>{["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].map((m) => <option key={m}>{m}</option>)}</Select>
+              <Select aria-label="Minute" searchable={false} className="field num !min-h-9 !w-20 !py-0" value={mm} onChange={(e) => commit(date ?? new Date(), hh, e.target.value)}>{["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].map((m) => <option key={m}>{m}</option>)}</Select>
               <button type="button" className="btn btn-primary btn-sm ms-auto" onClick={() => { if (!date) commit(new Date()); setOpen(false); }}>Done</button>
             </div>
           )}
