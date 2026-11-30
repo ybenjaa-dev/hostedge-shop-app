@@ -9,12 +9,14 @@ import type { TFn, DictKey } from "@/lib/dict";
 import { listCategories, listProducts, listReviews, type ProductCard as PC } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { Money } from "@/components/money";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),
@@ -111,7 +113,7 @@ export default async function Home() {
   const sections = s.home.sections.filter((x) => x.visible);
   const heroIdx = sections.findIndex((x) => x.id === "hero");
   const nodes = sections.map((x) => render(x.id));
-  nodes.splice(Math.max(0, heroIdx + 3), 0, <Steps key="steps" t={t} codMode={codMode} />, <Transparency key="clear" t={t} />);
+  nodes.splice(Math.max(0, heroIdx + 3), 0, <Steps key="steps" t={t} codMode={codMode && s.home.how.visible} />, <Transparency key="clear" t={t} />);
   nodes.push(<Faq key="faq" t={t} />);
   return <>{nodes}</>;
 }

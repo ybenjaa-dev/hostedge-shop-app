@@ -36,10 +36,10 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: s.engage.pwa ? "/manifest.webmanifest" : undefined,
     appleWebApp: s.engage.pwa ? { capable: true, title: s.store.name, statusBarStyle: "default" } : undefined,
     other: { "mobile-web-app-capable": "yes" },
-    title: { default: s.store.name, template: `%s · ${s.store.name}` },
-    description: tr(s.store.tagline, lang) || s.store.name,
+    title: { default: tr(s.seo.title, lang) || s.store.name, template: `%s · ${s.store.name}` },
+    description: tr(s.seo.description, lang) || tr(s.store.tagline, lang) || s.store.name,
     icons: fav ? { icon: fav } : undefined,
-    openGraph: { siteName: s.store.name, type: "website" },
+    openGraph: { siteName: s.store.name, type: "website", images: s.seo.ogImage ? [{ url: new URL(fileUrl(s.seo.ogImage), `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`).toString() }] : undefined },
   };
 }
 

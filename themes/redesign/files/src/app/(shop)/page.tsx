@@ -7,13 +7,15 @@ import { fileUrl } from "@/lib/storage";
 import type { TFn } from "@/lib/dict";
 import { listCategories, listProducts, listReviews } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 const TILE = ["bg-brand text-brand-ink", "bg-accent text-accent-ink", "bg-[#111] text-white", "bg-sunken text-ink"];
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),
@@ -118,7 +120,7 @@ export default async function Home() {
   const heroIdx = sections.findIndex((x) => x.id === "hero");
   const nodes = sections.map((x) => render(x.id));
   // "How it works" sits right after the hero/trust band — it's the heart of a COD store
-  const how = <HowItWorks key="how" t={t} codMode={codMode} />;
+  const how = <HowItWorks key="how" t={t} codMode={codMode && s.home.how.visible} />;
   nodes.splice(Math.min(nodes.length, heroIdx + 2 < 0 ? 0 : heroIdx + 2), 0, how);
   return <>{nodes}</>;
 }

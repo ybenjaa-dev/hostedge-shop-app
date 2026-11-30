@@ -7,12 +7,14 @@ import { fileUrl } from "@/lib/storage";
 import { listCategories, listProducts, listReviews } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { techIcon } from "@/lib/goal-icon";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),

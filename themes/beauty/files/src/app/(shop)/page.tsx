@@ -8,12 +8,14 @@ import type { TFn } from "@/lib/dict";
 import { listCategories, listProducts, listReviews, type ProductCard as PC } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { Money } from "@/components/money";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),
@@ -106,7 +108,7 @@ export default async function Home() {
   const sections = s.home.sections.filter((x) => x.visible);
   const heroIdx = sections.findIndex((x) => x.id === "hero");
   const nodes = sections.map((x) => render(x.id));
-  nodes.splice(Math.max(0, heroIdx + 3), 0, <Ritual key="ritual" t={t} codMode={codMode} />);
+  nodes.splice(Math.max(0, heroIdx + 3), 0, <Ritual key="ritual" t={t} codMode={codMode && s.home.how.visible} />);
   return <>{nodes}</>;
 }
 

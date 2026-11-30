@@ -357,3 +357,9 @@ input[type=number]::-webkit-inner-spin-button { display: none; }
 .sp .offer-flag { background: var(--brand); color: #0b0b0d; }
 .sp .offer-thumb, .sp .offer-visual, .sp .offer-stack-img { border-radius: 0; }
 .sp .skew-chip { clip-path: polygon(0.4rem 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%); }
+
+/* shared admin + storefront fixes: one border on a focused field, and date pickers that are not clipped inside modals */
+.field:focus, .field:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.field[aria-invalid="true"], .field[aria-invalid="true"]:focus-visible { border-color: var(--danger); }
+.field[aria-invalid="true"]:focus { box-shadow: 0 0 0 1px var(--danger); }
+[aria-modal="true"] .dp-pop { position: static; width: 100%; max-width: none; margin: 0.4rem 0 0; inset: auto; z-index: auto; box-shadow: none; }

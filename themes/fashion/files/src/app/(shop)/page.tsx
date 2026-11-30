@@ -7,10 +7,12 @@ import { fileUrl } from "@/lib/storage";
 import type { TFn } from "@/lib/dict";
 import { listCategories, listProducts, listReviews, type ProductCard as PC } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(), listProducts({ featured: true, perPage: 8 }), listProducts({ bestsellers: true, perPage: 8 }), listReviews({ limit: 6 }),
   ]);

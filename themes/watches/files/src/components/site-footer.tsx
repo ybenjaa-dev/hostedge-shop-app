@@ -6,9 +6,16 @@ import { tr, type Lang } from "@/lib/i18n-core";
 import type { TFn } from "@/lib/dict";
 import { whatsappLink, formatPhoneIntl } from "@/lib/phone";
 import { fileUrl } from "@/lib/storage";
+import { footerSettings, ownerFooterText } from "@/features/storefront/owner-settings";
+import { FooterExtras, HeaderToggles } from "@/features/storefront/theme-extras";
 
 /** Maison footer: centred wordmark and tagline, hairline, four quiet columns. */
-export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lang: Lang; t: TFn; pages: { slug: string; title: string }[]; categories?: { slug: string; name: string }[] }) {
+export function SiteFooter({ s: raw, lang, t: themeText, pages: allPages, categories: allCategories }: { s: Settings; lang: Lang; t: TFn; pages: { slug: string; title: string }[]; categories?: { slug: string; name: string }[] }) {
+  // this theme uses the base shop layout, so the owner's footer and header choices are applied here
+  const s = footerSettings(raw);
+  const t = ownerFooterText(themeText, raw, lang);
+  const pages = raw.footer.showPages ? allPages : [];
+  const categories = raw.footer.showCategories ? allCategories : [];
   const so = s.social;
   const socials = [
     [so.instagram, Instagram, "Instagram"], [so.facebook, Facebook, "Facebook"], [so.tiktok, Music2, "TikTok"], [so.snapchat, Ghost, "Snapchat"],
@@ -20,6 +27,8 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
   const addr = tr(s.store.address, lang);
   const hours = tr(s.store.hours, lang);
   return (
+    <>
+    <HeaderToggles header={raw.header} />
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto max-w-[100rem] px-6 pb-10 pt-20 md:px-12">
         <div className="text-center">
@@ -68,5 +77,7 @@ export function SiteFooter({ s, lang, t, pages, categories }: { s: Settings; lan
         </div>
       </div>
     </footer>
+    <FooterExtras s={raw} lang={lang} />
+    </>
   );
 }

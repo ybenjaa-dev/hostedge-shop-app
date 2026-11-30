@@ -7,13 +7,15 @@ import { fileUrl } from "@/lib/storage";
 import type { TFn } from "@/lib/dict";
 import { listCategories, listProducts, listReviews } from "@/features/catalog/queries";
 import { ProductCard, ProductFeature } from "@/features/catalog/components/product-card";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),
@@ -133,7 +135,7 @@ export default async function Home() {
   const nodes = sections.map((x) => render(x.id));
   const catIdx = sections.findIndex((x) => x.id === "categories");
   nodes.splice(catIdx >= 0 ? catIdx : Math.min(2, nodes.length), 0, <Manifesto key="manifesto" t={t} />);
-  nodes.push(<HowItWorks key="how" t={t} codMode={s.checkout.codMode} />);
+  nodes.push(<HowItWorks key="how" t={t} codMode={s.checkout.codMode && s.home.how.visible} />);
   return <div>{nodes}</div>;
 }
 

@@ -7,6 +7,7 @@ import { fileUrl } from "@/lib/storage";
 import type { TFn } from "@/lib/dict";
 import { listCategories, listProducts, listReviews } from "@/features/catalog/queries";
 import { ProductCard, ProductGrid } from "@/features/catalog/components/product-card";
+import { ownerText } from "@/features/storefront/owner-settings";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 const W = "mx-auto max-w-[90rem] px-4 sm:px-8";
@@ -26,7 +27,8 @@ function Heading({ kicker, title, sub, href, cta, Arrow }: { kicker?: string; ti
 
 export default async function Home() {
   const s = await getSettings();
-  const { lang, t } = await getT();
+  const { lang, t: themeText } = await getT();
+  const t = ownerText(themeText, s, lang);
   const [cats, featured, best, reviews] = await Promise.all([
     listCategories(),
     listProducts({ featured: true, perPage: 8 }),
@@ -134,7 +136,7 @@ export default async function Home() {
   const sections = s.home.sections.filter((x) => x.visible);
   const heroIdx = sections.findIndex((x) => x.id === "hero");
   const nodes = sections.map((x) => render(x.id));
-  nodes.splice(Math.max(0, heroIdx + 1 + 2), 0, <HowItWorks key="how" t={t} codMode={codMode} />);
+  nodes.splice(Math.max(0, heroIdx + 1 + 2), 0, <HowItWorks key="how" t={t} codMode={codMode && s.home.how.visible} />);
   return <div className="pb-6">{nodes}</div>;
 }
 
