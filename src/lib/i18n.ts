@@ -7,6 +7,8 @@ import { ensureLangs } from "@/lib/languages";
 import { makeT } from "@/lib/dict";
 
 export const getLang = cache(async (): Promise<Lang> => {
+  // the admin and its sign-in are always English, left-to-right: the shopper language cookie must not reach them
+  if ((await headers()).get("x-seo-path")?.startsWith("/admin")) return "en";
   const [s, { ui }] = await Promise.all([getSettings(), ensureLangs()]);
   const c = (await cookies()).get("lang")?.value;
   if (isLang(c) && s.store.langs.includes(c)) return c;

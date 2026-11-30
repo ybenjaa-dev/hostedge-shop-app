@@ -1,4 +1,2 @@
-/* The admin uses the whole window. Lists, tables and boards grow with it; single fields stop growing so forms stay readable.
+/* The admin uses the whole window: lists, tables, boards and form fields all grow with it.
    Imported by the admin layout (not part of any storefront theme). */
-[data-admin] form:not(.filter-bar) :is(input.field, select.field) { max-width: 44rem; }
-[data-admin] form:not(.filter-bar) textarea.field { max-width: 72rem; }

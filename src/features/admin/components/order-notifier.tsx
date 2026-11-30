@@ -139,13 +139,13 @@ export function OrderNotifier({ onPending, userKey, canOrders }: { onPending: (n
       <button ref={bell} type="button" onClick={() => setOpen((o) => !o)} className="btn btn-ghost btn-sm relative" aria-haspopup="dialog" aria-expanded={open} aria-controls="bell-panel"
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} title={muted ? "Notifications (order sound is off)" : "Notifications"}>
         {muted ? <BellOff className="size-4" aria-hidden /> : <Bell className="size-4" aria-hidden />}
-        {unread > 0 && <span className="num absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-extrabold text-white">{bellCount(unread)}</span>}
+        {unread > 0 && <span className="num absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-none bg-danger px-1 text-[10px] font-extrabold text-white">{bellCount(unread)}</span>}
       </button>
       {open && (
         <div id="bell-panel" ref={panel} tabIndex={-1} role="dialog" aria-label="Notifications"
           className="fixed inset-x-0 top-full z-40 flex max-h-[min(36rem,calc(100dvh-5rem))] animate-fade flex-col overflow-hidden border-b border-line bg-surface shadow-2xl focus:outline-none sm:absolute sm:inset-x-auto sm:end-0 sm:mt-2 sm:w-[26rem] sm:rounded-xl sm:border">
           <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-            <h2 className="display me-auto text-base font-extrabold">Notifications{unread > 0 && <span className="num ms-2 rounded-full bg-danger px-1.5 py-0.5 align-middle text-[11px] font-extrabold leading-none text-white">{unread}</span>}</h2>
+            <h2 className="display me-auto text-base font-extrabold">Notifications{unread > 0 && <span className="num ms-2 rounded-none bg-danger px-1.5 py-0.5 align-middle text-[11px] font-extrabold leading-none text-white">{unread}</span>}</h2>
             <button type="button" role="switch" aria-checked={!muted} onClick={toggleMute} className="btn btn-ghost btn-sm gap-1.5" title={muted ? "Order sound is off — click to turn on" : "Order sound is on"}>
               {muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}<span className="text-xs">Sound {muted ? "off" : "on"}</span>
             </button>
