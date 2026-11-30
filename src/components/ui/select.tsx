@@ -157,9 +157,9 @@ export function Select({ children, value, defaultValue, onChange, name, id, form
         <div ref={pop} popover="manual" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           className="fixed inset-auto m-0 flex-col overflow-hidden whitespace-normal rounded-2xl border border-line bg-surface p-1 text-start text-sm font-medium normal-case tracking-normal text-ink shadow-2xl [&:popover-open]:flex">
           {withSearch && (
-            <div className="flex items-center gap-2 border-b border-line px-2 pb-1">
+            <div className="flex items-center gap-2 border-b-2 border-line px-2 pb-1 focus-within:border-brand">
               <Search aria-hidden className="size-4 shrink-0 text-muted" />
-              <input type="search" autoFocus value={query} onChange={(e) => { e.stopPropagation(); setQuery(e.target.value); setActive(0); }} onInput={(e) => e.stopPropagation()} onKeyDown={onKey}
+              <input type="search" style={{ outline: "none", boxShadow: "none" }} autoFocus value={query} onChange={(e) => { e.stopPropagation(); setQuery(e.target.value); setActive(0); }} onInput={(e) => e.stopPropagation()} onKeyDown={onKey}
                 aria-label="Search options" aria-controls={listId} aria-activedescendant={`${uid}-o${active}`} placeholder="Search…" className="min-h-9 w-full min-w-0 bg-transparent text-base outline-none sm:text-sm" />
             </div>
           )}

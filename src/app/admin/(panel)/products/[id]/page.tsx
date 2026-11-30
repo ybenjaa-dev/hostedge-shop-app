@@ -1,7 +1,8 @@
 import { requirePerm } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Layers } from "lucide-react";
+import { listAngles } from "@/features/angles/server";
 import { getAdminProduct, listCategoryOptions } from "@/features/catalog-admin/queries";
 import { ProductForm } from "@/features/catalog-admin/product-form";
 import { PageHeader } from "@/features/admin/components/ui";
@@ -16,13 +17,16 @@ export const metadata = { title: "Edit product" };
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   await requirePerm("products.edit");
   const { id } = await params;
-  const [d, cats, s, others, links] = await Promise.all([getAdminProduct(id), listCategoryOptions(), getSettings(), listProductPicks(), linkedIds(id)]);
+  const [d, cats, s, others, links, angles] = await Promise.all([getAdminProduct(id), listCategoryOptions(), getSettings(), listProductPicks(), linkedIds(id), listAngles(id)]);
   if (!d) notFound();
   const { p } = d;
   const cur = s.store.currency;
   return (
     <>
-      <PageHeader title={tr(p.name as string, "en") || "Product"} actions={p.status === "published" ? <Link target="_blank" href={`/p/${p.slug}`} className="btn btn-outline btn-sm"><ExternalLink className="size-4" />View in store</Link> : undefined} />
+      <PageHeader title={tr(p.name as string, "en") || "Product"} actions={<>
+        <Link href={`/admin/products/${id}/angles`} className="btn btn-outline btn-sm"><Layers className="size-4" />Angle pages{angles.length ? ` (${angles.length})` : ""}</Link>
+        {p.status === "published" && <Link target="_blank" href={`/p/${p.slug}`} className="btn btn-outline btn-sm"><ExternalLink className="size-4" />View in store</Link>}
+      </>} />
       <ProductForm
         storeTemplate={s.offers.template}
         currency={s.store.currency}

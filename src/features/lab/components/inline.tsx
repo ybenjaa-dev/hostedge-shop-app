@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Copy, PackagePlus, Pencil, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, PackagePlus, Pencil, Trash2, Sparkles } from "lucide-react";
 import { useConfirm } from "@/components/confirm";
 import { LAB_STATUSES, PRIORITIES, STATUS_META, type LabStatus } from "../constants";
 import { createProductFromItemAction, deleteItemAction, saveItemAction } from "../actions";
@@ -59,6 +60,7 @@ export function ItemActions({ id, name, linked, canCreate, archived }: { id: str
   return (
     <>
       {!linked && canCreate && <button type="button" className="btn btn-primary" disabled={pending} onClick={() => call(() => createProductFromItemAction(id), (r) => { if (r.id) router.push(`/admin/products/${r.id}`); })}><PackagePlus className="size-4" aria-hidden />Create draft product</button>}
+      {canCreate && <Link className="btn btn-outline btn-sm" href={`/admin/lab/${id}/ai`}><Sparkles className="size-4" aria-hidden />{linked ? "AI angle pages" : "Create with AI"}</Link>}
       <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => call(() => duplicateItemAction(id), (r) => { if (r.id) router.push(`/admin/lab/${r.id}`); })}><Copy className="size-4" aria-hidden />Duplicate</button>
       <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => call(() => bulkItemsAction({ ids: [id], op: archived ? "restore" : "archive" }))}>{archived ? <ArchiveRestore className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}{archived ? "Restore" : "Archive"}</button>
       <button type="button" className="btn btn-ghost btn-sm text-danger" disabled={pending} onClick={async () => { if (await confirm({ message: `Delete “${name}” with its links, ads, notes and results? This cannot be undone.`, confirmLabel: "Delete", danger: true })) call(() => deleteItemAction(id), () => router.push("/admin/lab")); }}><Trash2 className="size-4" aria-hidden />Delete</button>

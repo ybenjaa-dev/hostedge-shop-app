@@ -10,11 +10,15 @@ import { normalizePhone } from "@/lib/phone";
 import { newId } from "@/lib/id";
 import { getSettings } from "@/lib/settings";
 import { quoteInputSchema } from "@/features/orders/schema";
+import { attributeOrder } from "@/features/angles/storefront";
 import { deviceClass, parseLines, sourceLabel } from "@/features/abandoned/lib";
 
 export async function placeOrder(payload: unknown): Promise<CreateOrderResult> {
   try {
-    return await createOrder(payload, { ip: await clientIp(), ua: (await headers()).get("user-agent"), vid: (await cookies()).get("he_vid")?.value ?? null });
+    const h = await headers();
+    const result = await createOrder(payload, { ip: await clientIp(), ua: h.get("user-agent"), vid: (await cookies()).get("he_vid")?.value ?? null });
+    if (result.ok) await attributeOrder(result.orderId, h.get("referer")).catch((e) => console.error("attributeOrder", e));
+    return result;
   } catch (e) {
     console.error("placeOrder", e);
     return { ok: false, code: "error" };

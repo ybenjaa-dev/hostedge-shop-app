@@ -2,6 +2,8 @@ import { headers } from "next/headers";
 import { requireOwner } from "@/lib/auth";
 import { PageHeader, Panel } from "@/features/admin/components/ui";
 import { listTokens } from "@/features/mcp/tokens";
+import { Tabs } from "@/features/settings/components/tabs";
+import { AI_TABS } from "@/features/ai/tabs";
 import { TokenManager } from "@/features/mcp/components/token-manager";
 
 export const metadata = { title: "AI access" };
@@ -14,6 +16,7 @@ export default async function AiAccessPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="AI access" sub="Let an AI agent (Claude Code or any MCP client) work on this store with a token you control." />
+      <Tabs base="/admin/ai" current="access" items={AI_TABS} />
       <TokenManager url={url} tokens={tokens} now={Date.now()} />
       <Panel title="Good to know">
         <ul className="list-disc space-y-1.5 ps-5 text-sm text-muted">

@@ -55,6 +55,7 @@ curl -s https://your-store.example/api/mcp \
 | Orders, customers, reviews | `orders_list` `orders_get` `orders_set_status` `orders_add_note` `customers_list` `reviews_list` `reviews_moderate` `reviews_delete` |
 | Product Lab | `lab_list` `lab_get` `lab_save_item` `lab_add_link` `lab_add_media` `lab_save_creative` `lab_log_results` `lab_set_checklist` `lab_create_product` `lab_remove_entry` `lab_delete_item` |
 | Lab research | `lab_get_full_item` `lab_search` `lab_compare` `lab_notes_list` `lab_note_get` `lab_note_save` `lab_note_append` `lab_note_delete` `lab_ads_list` `lab_ad_save` `lab_ad_from_text` `lab_ad_fetch_page` `lab_set_score` `lab_quick_add` `lab_duplicate_item` `lab_archive_items` |
+| Angle pages | `angle_pages_list` `angle_page_get` `angle_page_save` `angle_page_set_status` `angle_page_delete` |
 
 `tools/list` only shows the tools the token's scopes allow. Money is in major units of the store currency.
 
@@ -95,3 +96,5 @@ The store does not scrape Meta: its terms forbid automated collection and logged
 Meta's official Ad Library API (with your own identity-verified access token) returns commercial ads only for ads delivered in the EU/UK, and political or issue ads elsewhere. It is not integrated, and it would not cover ads shown only in Morocco.
 
 "Ad strength" is a heuristic (days running and copies of the creative), not proof that a product sells.
+
+AI provider keys (AI access → AI providers) are never readable or writable through MCP.

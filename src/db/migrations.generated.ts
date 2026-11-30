@@ -212,5 +212,14 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
       "ALTER TABLE `lab_items` ADD `scorecard` text DEFAULT '{}' NOT NULL;",
       "ALTER TABLE `lab_items` ADD `archived_at` integer;"
     ]
+  },
+  {
+    "name": "0016_greedy_randall_flagg",
+    "statements": [
+      "CREATE TABLE `product_angles` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`product_id` text NOT NULL,\n\t`lab_item_id` text,\n\t`name` text NOT NULL,\n\t`slug` text NOT NULL,\n\t`status` text DEFAULT 'draft' NOT NULL,\n\t`content` text DEFAULT '{}' NOT NULL,\n\t`image_order` text DEFAULT '[]' NOT NULL,\n\t`brief` text DEFAULT '{}' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE UNIQUE INDEX `product_angles_slug_idx` ON `product_angles` (`slug`);",
+      "CREATE INDEX `product_angles_product_idx` ON `product_angles` (`product_id`);",
+      "ALTER TABLE `orders` ADD `angle_id` text;"
+    ]
   }
 ];

@@ -106,7 +106,7 @@ export async function bulkProductsAction(raw: unknown): Promise<ActionState> {
       case "stock_set": { const n = parseInt(value, 10); if (!Number.isFinite(n) || n < 0) throw new Error("Invalid number"); await db.prepare(`UPDATE products SET stock = ?, updated_at=? WHERE id IN (${ph})`).bind(n, now, ...ids).run(); break; }
       case "delete": {
         const imgs = (await db.prepare(`SELECT key FROM product_images WHERE product_id IN (${ph})`).bind(...ids).all<{ key: string }>()).results;
-        await db.batch([db.prepare(`DELETE FROM product_images WHERE product_id IN (${ph})`).bind(...ids), db.prepare(`DELETE FROM product_variants WHERE product_id IN (${ph})`).bind(...ids), db.prepare(`DELETE FROM products WHERE id IN (${ph})`).bind(...ids)]);
+        await db.batch([db.prepare(`DELETE FROM product_images WHERE product_id IN (${ph})`).bind(...ids), db.prepare(`DELETE FROM product_variants WHERE product_id IN (${ph})`).bind(...ids), db.prepare(`DELETE FROM product_angles WHERE product_id IN (${ph})`).bind(...ids), db.prepare(`DELETE FROM products WHERE id IN (${ph})`).bind(...ids)]);
         await Promise.all(imgs.map((i) => deleteFile(i.key).catch(() => {})));
         break;
       }

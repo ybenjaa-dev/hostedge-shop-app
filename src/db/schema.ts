@@ -283,6 +283,8 @@ export const orders = sqliteTable(
     /** The visitor (device) that placed the order — see the `visitors` table. */
     visitorId: text("visitor_id"),
     lang: text("lang"),
+    /** Angle landing page the order was placed from (see product_angles); null → the main product page. */
+    angleId: text("angle_id"),
     createdAt: ts("created_at"),
     updatedAt: ts("updated_at"),
   },
@@ -724,4 +726,23 @@ export const apiTokens = sqliteTable(
     createdAt: ts("created_at"),
   },
   (t) => [uniqueIndex("api_tokens_hash_idx").on(t.tokenHash)],
+);
+
+/** Extra landing pages for one product, each telling it from a different marketing angle. Price, stock, SKU and orders stay on the product. */
+export const productAngles = sqliteTable(
+  "product_angles",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id").notNull(),
+    labItemId: text("lab_item_id"),
+    name: text("name").notNull(), // internal angle name
+    slug: text("slug").notNull(),
+    status: text("status", { enum: ["draft", "published"] }).notNull().default("draft"),
+    content: text("content").notNull().default("{}"), // JSON { name, shortDesc, longDesc, seoTitle, seoDesc } of i18n objects
+    imageOrder: text("image_order").notNull().default("[]"), // JSON product_images ids, first = cover
+    brief: text("brief").notNull().default("{}"), // JSON hook, buyer, why, objections, ad copy
+    createdAt: ts("created_at"),
+    updatedAt: ts("updated_at"),
+  },
+  (t) => [uniqueIndex("product_angles_slug_idx").on(t.slug), index("product_angles_product_idx").on(t.productId)],
 );

@@ -2,14 +2,10 @@
 import { z } from "zod";
 import { run, type ActionState } from "@/features/admin/run";
 import { assertUser } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
-import { toMajorString } from "@/lib/money";
-import { slugify, newId } from "@/lib/id";
-import { getEnv } from "@/lib/env";
 import { fail } from "@/features/settings/lib";
-import { saveProductAction } from "@/features/catalog-admin/actions";
 import { assetInput, checklistInput, creativeInput, itemInput, linkInput, removeInput, resultInput } from "./schema";
 import * as lab from "./server";
+import { createDraftProduct } from "./draft-product";
 import { mutate, refreshLab } from "./mutate";
 
 export async function saveItemAction(input: unknown) {
@@ -37,38 +33,20 @@ export async function removeEntryAction(input: unknown) {
   return mutate(removeInput, input, "lab.entry.remove", async (v) => { await lab.removeLabEntry(v); return { itemId: v.itemId, message: "Removed" }; });
 }
 
-/** Make a draft store product from a lab item (name, price, notes, pictures) and link the two. Returns the product id. */
+/** Make a draft store product from a lab item (name, price, pictures) and link the two. Returns the product id. */
 export async function createProductFromItemAction(itemId: string): Promise<ActionState> {
   return run("lab.edit", async () => {
     await assertUser("products.edit");
     const item = await lab.getLabItem(z.string().min(1).max(40).parse(itemId));
     if (!item) return fail("Product Lab item not found");
     if (item.product) return fail("This item is already linked to a store product");
-    const s = await getSettings();
-    const lang = s.store.defaultLang;
-    let slug = slugify(item.name);
-    if (await getEnv().DB.prepare("SELECT 1 AS x FROM products WHERE slug = ?").bind(slug).first()) slug = `${slug}-${newId(4)}`;
-    const f = new FormData();
-    f.set(`name.${lang}`, item.name);
-    f.set("slug", slug);
-    f.set("price", toMajorString(item.economics.sellPrice, s.store.currency));
-    f.set("status", "draft");
-    f.set("stock", "0");
-    f.set("trackStock", "1");
-    f.set("images", JSON.stringify(item.assets.filter((a) => a.kind === "image").slice(0, 8).map((a) => ({ key: a.ref }))));
-    let productId = "";
     try {
-      const r = await saveProductAction(undefined, f);
-      if (r?.error) return fail(r.error);
-      productId = r?.id ?? "";
+      const productId = await createDraftProduct(item);
+      refreshLab(item.id);
+      return { message: "Draft product created", id: productId };
     } catch (e) {
-      const digest = e && typeof e === "object" && "digest" in e ? String(e.digest) : "";
-      productId = /\/admin\/products\/([a-z0-9]+)/.exec(digest)?.[1] ?? "";
-      if (!productId) throw e;
+      if (e instanceof lab.LabError) return fail(e.message);
+      throw e;
     }
-    if (!productId) return fail("The product could not be created");
-    await lab.saveLabItem({ id: item.id, productId });
-    refreshLab(item.id);
-    return { message: "Draft product created", id: productId };
   });
 }

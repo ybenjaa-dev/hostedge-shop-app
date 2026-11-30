@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { getEnv } from "@/lib/env";
 import { ensureSchema } from "@/db/ensure-schema";
 import { memo } from "@/lib/mem-cache";
+import { withAngle } from "@/features/angles/storefront";
 
 export type ProductCard = {
   id: string;
@@ -151,7 +152,10 @@ export type ProductDetail = {
   reviewCount: number;
 };
 
-export async function getProduct(slug: string): Promise<ProductDetail | null> {
+/** A product by slug — or one of its angle landing pages (same product, its own words). */
+export const getProduct = (slug: string): Promise<ProductDetail | null> => withAngle(slug, loadProduct);
+
+async function loadProduct(slug: string): Promise<ProductDetail | null> {
   await ensureSchema();
   const db = getEnv().DB;
   const p = await db.prepare("SELECT * FROM products WHERE slug = ? AND status = 'published'").bind(slug).first<Row>();

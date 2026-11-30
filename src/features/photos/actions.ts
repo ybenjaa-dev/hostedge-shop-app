@@ -65,6 +65,7 @@ export async function removeSampleData(_p: ActionState, _form: FormData): Promis
         db.prepare("DELETE FROM product_variants WHERE product_id = ?").bind(id),
         db.prepare("DELETE FROM reviews WHERE product_id = ?").bind(id),
         db.prepare("DELETE FROM bundles WHERE product_id = ?").bind(id),
+        db.prepare("DELETE FROM product_angles WHERE product_id = ?").bind(id),
         db.prepare("DELETE FROM products WHERE id = ?").bind(id),
       ]);
       deleted++;

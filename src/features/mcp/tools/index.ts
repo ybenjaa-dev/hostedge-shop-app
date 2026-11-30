@@ -5,5 +5,6 @@ import { storeTools } from "./store";
 import { salesTools } from "./sales";
 import { labTools } from "./lab";
 import { labResearchTools } from "./lab-research";
+import { angleTools } from "./angles";
 
-export const TOOLS: Tool[] = [...storeTools, ...catalogTools, ...salesTools, ...labTools, ...labResearchTools];
+export const TOOLS: Tool[] = [...storeTools, ...catalogTools, ...salesTools, ...labTools, ...labResearchTools, ...angleTools];

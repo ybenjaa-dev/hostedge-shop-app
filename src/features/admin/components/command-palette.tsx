@@ -81,48 +81,49 @@ export function CommandPalette({ items, role, onClose }: { items: NavItem[]; rol
   };
   let last = "";
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-start justify-items-center bg-black/50 px-3 pt-[8vh] backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Search" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="flex max-h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-line px-4">
-          {busy ? <Icons.Loader2 className="size-5 shrink-0 animate-spin text-muted" aria-hidden /> : <Icons.Search className="size-5 shrink-0 text-muted" aria-hidden />}
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search orders, products, customers, or jump to…" aria-label="Search" role="combobox" aria-expanded aria-controls="cp-list" autoComplete="off" spellCheck={false}
-            className="min-h-14 w-full bg-transparent text-base outline-none placeholder:text-muted"
+    <div className="fixed inset-0 z-[90] flex justify-center bg-black/50 backdrop-blur-[2px] sm:items-start sm:px-4 sm:pt-[9vh]" role="dialog" aria-modal="true" aria-label="Search" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-auto sm:max-h-[78dvh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl">
+        <div className="flex shrink-0 items-center gap-3 border-b-2 border-line px-4 transition-colors focus-within:border-brand">
+          {busy ? <Icons.Loader2 className="size-[18px] shrink-0 animate-spin text-muted" aria-hidden /> : <Icons.Search className="size-[18px] shrink-0 text-muted" aria-hidden />}
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search orders, products, customers…" aria-label="Search" role="combobox" aria-expanded aria-controls="cp-list" aria-activedescendant={rows[i] ? `cp-${i}` : undefined} autoComplete="off" spellCheck={false}
+            style={{ outline: "none", boxShadow: "none" }} className="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-base placeholder:text-muted"
             onKeyDown={(e) => {
               if (e.key === "Escape") onClose();
               else if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, rows.length - 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
               else if (e.key === "Enter" && rows[i]) { e.preventDefault(); go(rows[i]!, e.metaKey || e.ctrlKey); }
             }} />
-          {q && <button type="button" className="btn btn-ghost btn-sm !px-2" aria-label="Clear" onClick={() => { setQ(""); input.current?.focus(); }}><Icons.X className="size-4" /></button>}
-          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[10px] font-bold text-muted sm:block">ESC</kbd>
+          {q && <button type="button" className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-sunken hover:text-ink" aria-label="Clear" onClick={() => { setQ(""); input.current?.focus(); }}><Icons.X className="size-4" /></button>}
+          <button type="button" onClick={onClose} className="shrink-0 rounded-md border border-line px-2 py-1 text-[11px] font-bold text-muted hover:text-ink"><span className="hidden sm:inline">ESC</span><span className="sm:hidden">Close</span></button>
         </div>
-        <ul id="cp-list" ref={list} role="listbox" className="min-h-0 flex-1 overflow-y-auto p-2">
+        <ul id="cp-list" ref={list} role="listbox" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
           {rows.map((r, k) => {
             const head = r.group !== last; last = r.group;
             const Ic = icon(r.icon ?? "Circle");
+            const on = k === i;
             return (
               <li key={r.key} role="presentation">
-                {head && <p className="px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wider text-muted first:pt-1">{GROUP[r.group]?.label ?? r.group}</p>}
-                <button type="button" role="option" aria-selected={k === i} data-i={k} onMouseMove={() => setI(k)} onClick={(e) => go(r, e.metaKey || e.ctrlKey)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start ${k === i ? "bg-sunken" : ""}`}>
-                  {r.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(r.image, "thumb")} alt="" className="size-9 shrink-0 rounded-lg bg-sunken object-cover" />
+                {head && <p className="px-2.5 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wider text-muted">{GROUP[r.group]?.label ?? r.group}</p>}
+                <button type="button" role="option" id={`cp-${k}`} tabIndex={-1} aria-selected={on} data-i={k} onMouseMove={() => setI(k)} onClick={(e) => go(r, e.metaKey || e.ctrlKey)}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-start ${on ? "bg-brand-soft" : ""}`}>
+                  {r.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(r.image, "thumb")} alt="" className="size-8 shrink-0 rounded-md bg-sunken object-cover" />
                     : r.group === "customers" ? <Avatar name={r.title} size="md" />
-                    : <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sunken text-muted"><Ic className="size-4" /></span>}
+                    : <span className={`grid size-8 shrink-0 place-items-center rounded-md ${on ? "bg-surface text-brand" : "bg-sunken text-muted"}`}><Ic className="size-4" /></span>}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold"><Mark text={r.title} q={n} /></span>
                     {r.sub && <span className="block truncate text-xs text-muted"><Mark text={r.sub} q={n} /></span>}
                   </span>
                   {r.badge && <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: `${r.badge.color}1f`, color: r.badge.color }}>{r.badge.label}</span>}
                   {r.right && <span className="num shrink-0 text-xs font-semibold text-muted">{r.right}</span>}
-                  {k === i && <Icons.CornerDownLeft className="size-3.5 shrink-0 text-muted" aria-hidden />}
+                  <Icons.CornerDownLeft className={`size-3.5 shrink-0 text-brand ${on ? "" : "invisible"}`} aria-hidden />
                 </button>
               </li>
             );
           })}
           {n.length >= 2 && !busy && hits.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No orders, products or customers match “{n}”.</li>}
         </ul>
-        <div className="flex items-center gap-4 border-t border-line bg-sunken/50 px-4 py-2 text-[11px] font-semibold text-muted">
-          <span><kbd className="font-bold">↑↓</kbd> move</span><span><kbd className="font-bold">↵</kbd> open</span><span><kbd className="font-bold">Ctrl ↵</kbd> new tab</span><span className="ms-auto hidden sm:inline">Tip: type a phone number, order # or product name</span>
+        <div className="hidden shrink-0 items-center gap-4 border-t border-line bg-sunken/50 px-4 py-2 text-[11px] font-semibold text-muted sm:flex">
+          <span><kbd className="font-bold">↑↓</kbd> move</span><span><kbd className="font-bold">↵</kbd> open</span><span><kbd className="font-bold">Ctrl ↵</kbd> new tab</span><span className="ms-auto truncate">Type a phone number, order # or product name</span>
         </div>
       </div>
     </div>
