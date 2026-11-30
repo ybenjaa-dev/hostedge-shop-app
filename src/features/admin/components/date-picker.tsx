@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Select } from "@/components/ui/select";
+import { emitValue } from "@/components/ui/floating";
 
 /* ISO yyyy-mm-dd helpers — plain local calendar dates, no timezone shifts */
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -47,8 +49,8 @@ function Calendar({ month, setMonth, sel, onPick, onHover, min, max, focusDay, s
       <div className="mb-2 flex items-center gap-1">
         <button type="button" className="btn btn-ghost btn-sm !px-2" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4 rtl:rotate-180" /></button>
         <div className="flex min-w-0 flex-1 justify-center gap-1">
-          <select aria-label="Month" className="field !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getMonth()} onChange={(e) => setMonth(new Date(month.getFullYear(), +e.target.value, 1))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</select>
-          <select aria-label="Year" className="field num !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getFullYear()} onChange={(e) => setMonth(new Date(+e.target.value, month.getMonth(), 1))}>{(years.includes(month.getFullYear()) ? years : [...years, month.getFullYear()].sort()).map((y) => <option key={y} value={y}>{y}</option>)}</select>
+          <Select aria-label="Month" className="field !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getMonth()} onChange={(e) => setMonth(new Date(month.getFullYear(), +e.target.value, 1))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</Select>
+          <Select aria-label="Year" className="field num !min-h-8 !w-auto !rounded-lg !px-2 !py-0 text-sm font-bold" value={month.getFullYear()} onChange={(e) => setMonth(new Date(+e.target.value, month.getMonth(), 1))}>{(years.includes(month.getFullYear()) ? years : [...years, month.getFullYear()].sort()).map((y) => <option key={y} value={y}>{y}</option>)}</Select>
         </div>
         <button type="button" className="btn btn-ghost btn-sm !px-2" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:rotate-180" /></button>
       </div>
@@ -87,7 +89,7 @@ function usePopover() {
   useEffect(() => {
     if (!open) return;
     const down = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
+    const key = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("pointerdown", down, true); document.addEventListener("touchstart", down, true); document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", down, true); document.removeEventListener("touchstart", down, true); document.removeEventListener("keydown", key); };
   }, [open]);
@@ -97,8 +99,8 @@ function usePopover() {
 const triggerCls = "field flex !min-h-11 w-full items-center gap-2 text-start";
 
 /** A modern single-date field. Submits `name` as `yyyy-mm-dd` (or `yyyy-mm-ddThh:mm` with `withTime`). */
-export function DateField({ name, defaultValue = "", label, placeholder = "Select date", min, max, withTime = false, clearable = true, className = "", ariaLabel, onChange }: {
-  name: string; defaultValue?: string; label?: string; placeholder?: string; min?: string; max?: string; withTime?: boolean; clearable?: boolean; className?: string; ariaLabel?: string; onChange?: (v: string) => void;
+export function DateField({ name, defaultValue = "", label, placeholder = "Select date", min, max, withTime = false, clearable = true, className = "", ariaLabel, disabled, required, onChange }: {
+  name: string; defaultValue?: string; label?: string; placeholder?: string; min?: string; max?: string; withTime?: boolean; clearable?: boolean; className?: string; ariaLabel?: string; disabled?: boolean; required?: boolean; onChange?: (v: string) => void;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
@@ -108,17 +110,25 @@ export function DateField({ name, defaultValue = "", label, placeholder = "Selec
   const { open, setOpen, root, trigger, alignEnd } = usePopover();
   const [month, setMonth] = useState(() => { const d = date ?? new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [focusDay, setFocusDay] = useState(() => iso(date ?? new Date()));
-  const set = useCallback((v: string) => { setValue(v); onChange?.(v); }, [onChange]);
+  const input = useRef<HTMLInputElement>(null);
+  const set = useCallback((v: string) => { setValue(v); if (input.current) emitValue(input.current, v); onChange?.(v); }, [onChange]);
+  useEffect(() => {
+    const f = input.current?.form;
+    if (!f) return;
+    const reset = () => setValue(defaultValue);
+    f.addEventListener("reset", reset);
+    return () => f.removeEventListener("reset", reset);
+  }, [defaultValue]);
   const commit = (d: Date, h = hh, m = mm) => set(withTime ? `${iso(d)}T${h}:${m}` : iso(d));
   return (
     <div ref={root} className={`relative ${className}`}>
       {label && <label className="label" htmlFor={id}>{label}</label>}
-      <input type="hidden" name={name} value={value} />
-      <button ref={trigger} id={id} type="button" className={triggerCls} aria-haspopup="dialog" aria-expanded={open} aria-label={ariaLabel}
+      <input ref={input} type="text" tabIndex={-1} aria-hidden="true" name={name} defaultValue={defaultValue} required={required} disabled={disabled} onFocus={() => trigger.current?.focus()} className="pointer-events-none absolute inset-x-0 bottom-0 h-px w-px opacity-0" />
+      <button ref={trigger} id={id} type="button" className={triggerCls} aria-haspopup="dialog" aria-expanded={open} aria-label={ariaLabel} disabled={disabled}
         onClick={() => { const d = parse(value) ?? new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); setFocusDay(iso(d)); setOpen((o) => !o); }}>
         <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
         <span className={`min-w-0 flex-1 truncate ${date ? "" : "text-muted"}`}>{date ? `${fmt(value)}${withTime ? `, ${hh}:${mm}` : ""}` : placeholder}</span>
-        {clearable && date && <span role="button" tabIndex={0} aria-label="Clear date" className="grid size-5 place-items-center rounded-full text-muted hover:bg-sunken hover:text-ink" onClick={(e) => { e.stopPropagation(); set(""); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); set(""); } }}><X className="size-3.5" /></span>}
+        {clearable && date && !disabled && <span role="button" tabIndex={0} aria-label="Clear date" className="grid size-5 place-items-center rounded-full text-muted hover:bg-sunken hover:text-ink" onClick={(e) => { e.stopPropagation(); set(""); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); set(""); } }}><X className="size-3.5" /></span>}
       </button>
       {open && (
         <div className={`dp-pop ${alignEnd ? "dp-end" : ""}`} role="dialog" aria-label="Choose a date">
@@ -128,9 +138,9 @@ export function DateField({ name, defaultValue = "", label, placeholder = "Selec
           {withTime && (
             <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
               <span className="text-xs font-bold uppercase tracking-wide text-muted">Time</span>
-              <select aria-label="Hour" className="field num !min-h-9 !w-auto !py-0" value={hh} onChange={(e) => commit(date ?? new Date(), e.target.value, mm)}>{Array.from({ length: 24 }, (_, i) => pad(i)).map((h) => <option key={h}>{h}</option>)}</select>
+              <Select aria-label="Hour" className="field num !min-h-9 !w-auto !py-0" value={hh} onChange={(e) => commit(date ?? new Date(), e.target.value, mm)}>{Array.from({ length: 24 }, (_, i) => pad(i)).map((h) => <option key={h}>{h}</option>)}</Select>
               <span aria-hidden>:</span>
-              <select aria-label="Minute" className="field num !min-h-9 !w-auto !py-0" value={mm} onChange={(e) => commit(date ?? new Date(), hh, e.target.value)}>{["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].map((m) => <option key={m}>{m}</option>)}</select>
+              <Select aria-label="Minute" className="field num !min-h-9 !w-auto !py-0" value={mm} onChange={(e) => commit(date ?? new Date(), hh, e.target.value)}>{["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].map((m) => <option key={m}>{m}</option>)}</Select>
               <button type="button" className="btn btn-primary btn-sm ms-auto" onClick={() => { if (!date) commit(new Date()); setOpen(false); }}>Done</button>
             </div>
           )}

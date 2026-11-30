@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, CheckCircle2, XCircle, Globe2 } from "lucide-react";
 import { CARS, fitsCar } from "@/lib/fitment";
+import { Select } from "@/components/ui/select";
 
 const KEY = "mycar";
 type Car = { make: string; model: string };
@@ -27,15 +28,15 @@ function Selects({ car, set, makeLabel, modelLabel, allLabel, dark }: { car: Car
   return (
     <>
       <label className="block"><span className="sr-only">{makeLabel}</span>
-        <select aria-label={makeLabel} className={cls} value={car.make} onChange={(e) => set({ make: e.target.value, model: "" })}>
+        <Select aria-label={makeLabel} className={cls} value={car.make} onChange={(e) => set({ make: e.target.value, model: "" })}>
           <option value="" className="text-black">{makeLabel}</option>
           {Object.keys(CARS).map((m) => <option key={m} value={m} className="text-black">{m}</option>)}
-        </select></label>
+        </Select></label>
       <label className="block"><span className="sr-only">{modelLabel}</span>
-        <select aria-label={modelLabel} className={cls} value={car.model} disabled={!car.make} onChange={(e) => set({ ...car, model: e.target.value })}>
+        <Select aria-label={modelLabel} className={cls} value={car.model} disabled={!car.make} onChange={(e) => set({ ...car, model: e.target.value })}>
           <option value="" className="text-black">{car.make ? allLabel : modelLabel}</option>
           {(CARS[car.make] ?? []).map((m) => <option key={m} value={m} className="text-black">{m}</option>)}
-        </select></label>
+        </Select></label>
     </>
   );
 }

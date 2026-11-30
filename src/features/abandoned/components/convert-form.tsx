@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/ui/submit";
 import { formatMoney } from "@/lib/money";
 import { convertAbandoned, quoteConvertDraft, type ConvertQuote } from "../actions";
 import type { AbandonedLine } from "../lib";
+import { Select } from "@/components/ui/select";
 
 export type ProductOption = { key: string; productId: string; variantId: string | null; label: string; price: number };
 type Draft = AbandonedLine & { label: string };
@@ -73,11 +74,11 @@ export function ConvertForm({ id, initial, cities, products, currency }: {
             <Field label="Name" htmlFor={`${uid}-n`}><input id={`${uid}-n`} name="name" defaultValue={initial.name} required minLength={2} maxLength={80} className="field" autoComplete="off" /></Field>
             <Field label="Phone" htmlFor={`${uid}-p`} hint="With country code, e.g. +212612345678"><input id={`${uid}-p`} name="phone" defaultValue={initial.phone} required inputMode="tel" dir="ltr" className="field" /></Field>
             <Field label="City" htmlFor={`${uid}-c`}>
-              <select id={`${uid}-c`} value={city} onChange={(e) => setCity(e.target.value)} required className="field">
+              <Select id={`${uid}-c`} value={city} onChange={(e) => setCity(e.target.value)} required className="field">
                 <option value="">Choose a city…</option>
                 {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 {!matched && initial.city && <option value="text">{initial.city} (not in your city list)</option>}
-              </select>
+              </Select>
             </Field>
             <Field label="Shipping fee override" htmlFor={`${uid}-s`} hint={`Empty = city rate${q ? ` (${q.shippingFree ? "free" : money(q.shipping)})` : ""}. In ${currency}.`}>
               <input id={`${uid}-s`} name="shippingFee" value={ship} onChange={(e) => setShip(e.target.value)} inputMode="decimal" className="field" placeholder="auto" />

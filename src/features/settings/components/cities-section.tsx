@@ -10,6 +10,8 @@ import { countryByCode } from "@/lib/phone";
 import { formatMoney, toMajorString } from "@/lib/money";
 import { saveCity, deleteCity, bulkCityFee } from "../actions/cities";
 import { ActionButton } from "./action-button";
+import { Select } from "@/components/ui/select";
+import { SuggestInput } from "@/components/ui/suggest-input";
 
 const PER = 40;
 type City = typeof schema.cities.$inferSelect;
@@ -22,7 +24,7 @@ function CityForm({ city, country, cur, regions }: { city?: City; country: strin
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Name" htmlFor={`cn-${id}`}><input id={`cn-${id}`} name="name" defaultValue={city?.name} required maxLength={80} className="field" /></Field>
         <Field label="Name (Arabic)" htmlFor={`ca-${id}`}><input id={`ca-${id}`} name="nameAr" defaultValue={city?.nameAr ?? ""} dir="rtl" maxLength={80} className="field" /></Field>
-        <Field label="Region" htmlFor={`cr-${id}`}><input id={`cr-${id}`} name="region" list="regions-list" defaultValue={city?.region ?? ""} maxLength={80} className="field" /></Field>
+        <Field label="Region" htmlFor={`cr-${id}`}><SuggestInput id={`cr-${id}`} name="region" suggestions={regions} defaultValue={city?.region ?? ""} maxLength={80} /></Field>
         <Field label={`Shipping fee (${cur})`} htmlFor={`cf-${id}`} hint="Empty = default fee"><input id={`cf-${id}`} name="fee" inputMode="decimal" defaultValue={city?.fee != null ? toMajorString(city.fee, cur) : ""} className="field num" /></Field>
         <Field label={`Free above (${cur})`} htmlFor={`cb-${id}`} hint="Empty = store threshold"><input id={`cb-${id}`} name="freeAbove" inputMode="decimal" defaultValue={city?.freeAbove != null ? toMajorString(city.freeAbove, cur) : ""} className="field num" /></Field>
       </div>
@@ -30,7 +32,6 @@ function CityForm({ city, country, cur, regions }: { city?: City; country: strin
         <Toggle name="codAvailable" label="Cash on delivery available" defaultChecked={city?.codAvailable ?? true} />
         <Toggle name="active" label="Active" defaultChecked={city?.active ?? true} />
       </div>
-      <datalist id="regions-list">{regions.map((r) => <option key={r} value={r} />)}</datalist>
     </AdminForm>
   );
 }
@@ -67,7 +68,7 @@ export async function CitiesSection({ s, sp }: { s: Settings; sp: { country?: st
         <p className="mb-3 text-sm text-muted">Set the same shipping fee for a whole region (or every city) in one go. Leave the fee empty to use your default fee. Individual cities can still be edited below.</p>
         <AdminForm action={bulkCityFee} submitLabel="Apply fee" className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="country" value={country} />
-          <Field label="Region" htmlFor="bulk-region"><select id="bulk-region" name="region" className="field"><option value="__all">All cities in country</option>{regions.map((r) => <option key={r} value={r}>{r}</option>)}<option value="__none">Cities without a region</option></select></Field>
+          <Field label="Region" htmlFor="bulk-region"><Select id="bulk-region" name="region" className="field"><option value="__all">All cities in country</option>{regions.map((r) => <option key={r} value={r}>{r}</option>)}<option value="__none">Cities without a region</option></Select></Field>
           <Field label={`Fee (${cur}) — empty = default`} htmlFor="bulk-fee"><input id="bulk-fee" name="fee" inputMode="decimal" className="field num" /></Field>
         </AdminForm>
       </Panel>

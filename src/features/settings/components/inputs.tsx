@@ -7,6 +7,7 @@ import { fileUrl } from "@/lib/storage";
 import type { Lang } from "@/lib/i18n-core";
 import { LangTabs, useAdminLangs } from "@/features/admin/components/lang-tabs";
 import { MediaImageInput } from "@/features/media/image-input";
+import { ColorSwatch } from "@/components/ui/color-swatch";
 
 type Vals = Partial<Record<Lang, string>>;
 
@@ -173,7 +174,7 @@ export function StatusCard({ code, color, defaultColor, labels, langs, defaults 
     <div className="card space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: `color-mix(in srgb, ${c} 14%, transparent)`, color: c }}><span className="size-1.5 rounded-full" style={{ background: c }} />{v[first] || defaults[first] || code}</span>
-        <label className="flex items-center gap-2 text-xs font-semibold text-muted">Color <input type="color" name={`st.${code}.color`} value={c} onChange={(e) => setC(e.target.value)} aria-label={`${code} color`} className="size-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" /></label>
+        <span className="flex items-center gap-2 text-xs font-semibold text-muted">Color <ColorSwatch name={`st.${code}.color`} value={c} onChange={setC} label={`${code} color`} className="size-9" /></span>
       </div>
       {langs.map((l) => (
         <div key={l.id} className="flex items-center gap-2"><span className="w-7 text-center text-[11px] font-extrabold uppercase text-muted">{l.id}</span>

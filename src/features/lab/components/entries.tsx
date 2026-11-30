@@ -5,11 +5,12 @@ import { Dialog } from "@/components/ui/dialog";
 import { Badge, Empty, Panel } from "@/features/admin/components/ui";
 import { CopyButton } from "@/features/admin/components/copy-button";
 import { useConfirm } from "@/components/confirm";
-import { CREATIVE_STATUSES, LANGUAGES, LANGUAGE_LABEL, LINK_LABEL, LINK_TYPES, PLATFORMS } from "../constants";
+import { CREATIVE_STATUSES, LANGUAGES, LANGUAGE_LABEL, LINK_LABEL, LINK_TYPES, PLATFORMS, CREATIVE_STATUS_COLOR } from "../constants";
 import { addLinkAction, removeEntryAction, saveCreativeAction } from "../actions";
 import type { LabCreative, LabLink } from "../server";
 import { Favicon } from "./bits";
 import { str, useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
 
 export function RemoveButton({ itemId, kind, entryId, label }: { itemId: string; kind: "link" | "asset" | "creative" | "result" | "note" | "ad"; entryId: string; label: string }) {
   const { pending, call } = useLabAction();
@@ -29,7 +30,7 @@ export function Links({ itemId, links, canEdit }: { itemId: string; links: LabLi
             const form = e.currentTarget, f = new FormData(form);
             call(() => addLinkAction({ itemId, type: str(f, "type"), url: str(f, "url"), label: str(f, "label") }), () => form.reset());
           }}>
-            <div><label className="label" htmlFor="l-type">Type</label><select id="l-type" name="type" className="field">{LINK_TYPES.map((t) => <option key={t} value={t}>{LINK_LABEL[t]}</option>)}</select></div>
+            <div><label className="label" htmlFor="l-type">Type</label><Select id="l-type" name="type" className="field">{LINK_TYPES.map((t) => <option key={t} value={t}>{LINK_LABEL[t]}</option>)}</Select></div>
             <div><label className="label" htmlFor="l-url">Address</label><input id="l-url" name="url" type="url" required className="field" dir="ltr" placeholder="https://…" /></div>
             <div className="sm:col-span-2 flex flex-wrap items-end gap-3">
               <div className="min-w-0 flex-1"><label className="label" htmlFor="l-label">Note</label><input id="l-label" name="label" maxLength={160} className="field" placeholder="Sells at 199 MAD, 3 ads running" /></div>
@@ -98,9 +99,9 @@ export function Creatives({ itemId, creatives, canEdit }: { itemId: string; crea
           call(() => saveCreativeAction({ itemId, id: c?.id, hook: str(f, "hook"), primaryText: str(f, "primaryText"), headline: str(f, "headline"), cta: str(f, "cta"), language: str(f, "language"), platform: str(f, "platform"), status: str(f, "status") }), () => setEditing(null));
         }}>
           <div className="grid gap-4 sm:grid-cols-3">
-            <div><label className="label" htmlFor="cr-lang">Language</label><select id="cr-lang" name="language" className="field" defaultValue={c?.language ?? "darija"}>{LANGUAGES.map((l) => <option key={l} value={l}>{LANGUAGE_LABEL[l]}</option>)}</select></div>
-            <div><label className="label" htmlFor="cr-plat">Platform</label><select id="cr-plat" name="platform" className="field" defaultValue={c?.platform ?? "facebook"}>{PLATFORMS.map((l) => <option key={l} value={l}>{cap(l)}</option>)}</select></div>
-            <div><label className="label" htmlFor="cr-status">Status</label><select id="cr-status" name="status" className="field" defaultValue={c?.status ?? "draft"}>{CREATIVE_STATUSES.map((l) => <option key={l} value={l}>{cap(l)}</option>)}</select></div>
+            <div><label className="label" htmlFor="cr-lang">Language</label><Select id="cr-lang" name="language" className="field" defaultValue={c?.language ?? "darija"}>{LANGUAGES.map((l) => <option key={l} value={l}>{LANGUAGE_LABEL[l]}</option>)}</Select></div>
+            <div><label className="label" htmlFor="cr-plat">Platform</label><Select id="cr-plat" name="platform" className="field" defaultValue={c?.platform ?? "facebook"}>{PLATFORMS.map((l) => <option key={l} value={l}>{cap(l)}</option>)}</Select></div>
+            <div><label className="label" htmlFor="cr-status">Status</label><Select id="cr-status" name="status" className="field" defaultValue={c?.status ?? "draft"}>{CREATIVE_STATUSES.map((l) => <option key={l} value={l} data-color={CREATIVE_STATUS_COLOR[l]}>{cap(l)}</option>)}</Select></div>
           </div>
           <div><label className="label" htmlFor="cr-hook">Hook (first line)</label><input id="cr-hook" name="hook" maxLength={500} dir="auto" className="field" defaultValue={c?.hook} data-autofocus /></div>
           <div><label className="label" htmlFor="cr-body">Primary text</label><textarea id="cr-body" name="primaryText" rows={6} maxLength={5000} dir="auto" className="field" defaultValue={c?.primaryText} /></div>

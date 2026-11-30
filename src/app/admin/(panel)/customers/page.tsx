@@ -13,6 +13,7 @@ import { ActionButton } from "@/features/settings/components/action-button";
 import { one, pageNum } from "@/features/settings/lib";
 import { unblockPhone } from "@/features/crm/actions";
 import { BlockForm } from "@/features/crm/components/block-form";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Customers" };
 const PER = 25;
@@ -84,8 +85,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       </div>
       <FilterBar actions={<><button className="btn btn-primary">Apply</button>{hasFilter && <Link href="/admin/customers" className="btn btn-outline">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={q} placeholder="Search by name or phone…" aria-label="Search customers" className="field" /></FbItem>
-        <FbItem><select name="seg" defaultValue={seg} aria-label="Segment" className="field">{SEGMENTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></FbItem>
-        <FbItem><select name="sort" defaultValue={sort} aria-label="Sort by" className="field">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></FbItem>
+        <FbItem><Select name="seg" defaultValue={seg} aria-label="Segment" className="field">{SEGMENTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></FbItem>
+        <FbItem><Select name="sort" defaultValue={sort} aria-label="Sort by" className="field">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></FbItem>
       </FilterBar>
       {rows.length === 0 ? <Empty title={hasFilter ? "No customers match" : "No customers yet"} hint={hasFilter ? "Try another name, phone number or segment." : "Customers appear here after their first order."} action={hasFilter ? <Link href="/admin/customers" className="btn btn-outline btn-sm">Clear filters</Link> : undefined} /> : (
         <DataTable minWidth="48rem" caption="Customers" head={["Customer", "Orders", "Delivered", "Returned", "Spent", "Last order", { label: "Contact", end: true }]}>

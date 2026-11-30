@@ -12,6 +12,7 @@ import { CityCombobox } from "./city-combobox";
 import { useToast } from "@/components/toast";
 import { cart } from "../cart-store";
 import { track, trackingContext } from "@/lib/track";
+import { Select } from "@/components/ui/select";
 
 export type FormLine = { productId: string; variantId: string | null; name: string; variantName: string | null; unitPrice: number; qty: number; image: string | null };
 
@@ -180,9 +181,9 @@ export function OrderForm({ lines, bundles, cities, header, source, clearCartOnS
         <label className="label" htmlFor="of-phone">{t("cod.phone")}</label>
         <div className="flex gap-2" dir="ltr">
           {countryList.length > 1 ? (
-            <select aria-label="Country code" className="field !w-28 shrink-0 !px-2" value={pc} onChange={(e) => setPc(e.target.value)}>
+            <Select aria-label="Country code" className="field !w-28 shrink-0 !px-2" value={pc} onChange={(e) => setPc(e.target.value)}>
               {countryList.map((c) => <option key={c.code} value={c.code}>{c.flag} +{c.dial}</option>)}
-            </select>
+            </Select>
           ) : (
             <span className="field !flex !w-24 shrink-0 items-center justify-center bg-sunken !px-2 font-semibold">{countryByCode(pc)?.flag} +{dial}</span>
           )}

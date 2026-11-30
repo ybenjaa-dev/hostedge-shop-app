@@ -11,6 +11,7 @@ import { Field, ImageField } from "@/features/admin/components/fields";
 import { fileUrl } from "@/lib/storage";
 import { sendPushAction, countAudienceAction } from "../actions";
 import { audienceChips, type AudienceFilter } from "../format";
+import { Select } from "@/components/ui/select";
 
 const TITLE_MAX = 80, BODY_MAX = 200;
 const LINK_OK = /^(\/[^\s]*|https?:\/\/[^\s]+)$/;
@@ -139,10 +140,10 @@ export function SendModal({ total, countries, cities, brand }: { total: number; 
               <fieldset className="rounded-2xl border border-line p-4">
                 <legend className="label !px-1">Who receives it</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Language" htmlFor={`${uid}-l`}><select id={`${uid}-l`} name="lang" className="field" value={f.lang} onChange={set("lang")}><option value="">All languages</option>{metas.map((m) => <option key={m.code} value={m.code}>{m.native}</option>)}</select></Field>
-                  <Field label="Customers" htmlFor={`${uid}-o`}><select id={`${uid}-o`} name="ordered" className="field" value={f.ordered} onChange={set("ordered")}><option value="">Everyone</option><option value="yes">Already ordered</option><option value="no">Never ordered</option></select></Field>
-                  <Field label="Country" htmlFor={`${uid}-c`}><select id={`${uid}-c`} name="country" className="field" value={f.country} onChange={set("country")}><option value="">All countries</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
-                  <Field label="City" htmlFor={`${uid}-ci`}><select id={`${uid}-ci`} name="city" className="field" value={f.city} onChange={set("city")}><option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
+                  <Field label="Language" htmlFor={`${uid}-l`}><Select id={`${uid}-l`} name="lang" className="field" value={f.lang} onChange={set("lang")}><option value="">All languages</option>{metas.map((m) => <option key={m.code} value={m.code}>{m.native}</option>)}</Select></Field>
+                  <Field label="Customers" htmlFor={`${uid}-o`}><Select id={`${uid}-o`} name="ordered" className="field" value={f.ordered} onChange={set("ordered")}><option value="">Everyone</option><option value="yes">Already ordered</option><option value="no">Never ordered</option></Select></Field>
+                  <Field label="Country" htmlFor={`${uid}-c`}><Select id={`${uid}-c`} name="country" className="field" value={f.country} onChange={set("country")}><option value="">All countries</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+                  <Field label="City" htmlFor={`${uid}-ci`}><Select id={`${uid}-ci`} name="city" className="field" value={f.city} onChange={set("city")}><option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
                 </div>
                 <p className="mt-3 flex items-center gap-2 text-sm font-semibold" aria-live="polite"><Users className="size-4 text-brand" aria-hidden />{counting ? "Counting…" : `${n} subscribed device${n === 1 ? "" : "s"} match`}</p>
               </fieldset>

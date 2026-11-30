@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CalendarClock, Scissors, Truck } from "lucide-react";
 import { Field } from "@/features/admin/components/fields";
 import { DateField } from "@/features/admin/components/date-picker";
+import { Select } from "@/components/ui/select";
 
 type Type = "percent" | "fixed" | "free_shipping";
 export type CouponInitial = { code: string; type: Type; value: string; minSubtotal: string; maxUses: string; startsAt: string; endsAt: string };
@@ -37,9 +38,9 @@ export function CouponFields({ idp, initial, currency }: { idp: string; initial:
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Code" htmlFor={`${idp}-code`}><input id={`${idp}-code`} name="code" required value={v.code} onChange={(e) => set("code", e.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={30} dir="ltr" autoCapitalize="characters" className="field uppercase" /></Field>
         <Field label="Type" htmlFor={`${idp}-type`}>
-          <select id={`${idp}-type`} name="type" value={v.type} onChange={(e) => set("type", e.target.value as Type)} className="field">
+          <Select id={`${idp}-type`} name="type" value={v.type} onChange={(e) => set("type", e.target.value as Type)} className="field">
             <option value="percent">Percent off</option><option value="fixed">Fixed amount off</option><option value="free_shipping">Free shipping</option>
-          </select>
+          </Select>
         </Field>
         <Field label={v.type === "percent" ? "Percent (1–100)" : v.type === "fixed" ? `Amount (${currency})` : "Value"} htmlFor={`${idp}-val`}>
           <input id={`${idp}-val`} name="value" inputMode="decimal" value={v.type === "free_shipping" ? "" : v.value} onChange={(e) => set("value", e.target.value)} disabled={v.type === "free_shipping"} required={v.type !== "free_shipping"} placeholder={v.type === "free_shipping" ? "—" : ""} className="field num" />

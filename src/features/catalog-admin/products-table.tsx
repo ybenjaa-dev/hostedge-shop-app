@@ -12,6 +12,7 @@ import { ExternalLink, Pencil } from "lucide-react";
 import { tr } from "@/lib/i18n-core";
 import { Badge } from "@/features/admin/components/ui";
 import type { AdminProductRow } from "./queries";
+import { Select } from "@/components/ui/select";
 
 /** Click-to-edit number (price or stock): Enter or leaving the field saves, Escape cancels. */
 function InlineEdit({ id, op, initial, display, label, className = "" }: { id: string; op: "price_set" | "stock_set"; initial: string; display: string; label: string; className?: string }) {
@@ -83,10 +84,10 @@ export function ProductsTable({ rows, currency, categories }: { rows: AdminProdu
       {sel.size > 0 && (
         <div className="sticky top-16 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand bg-brand-soft p-3 shadow-lg" role="toolbar" aria-label="Bulk edit">
           <b className="text-sm">{sel.size} selected</b>
-          <select aria-label="Bulk action" className="field !min-h-9 !w-auto !py-1 text-sm" value={op} onChange={(e) => { setOp(e.target.value); setVal(""); }}>
+          <Select aria-label="Bulk action" className="field !min-h-9 !w-auto !py-1 text-sm" value={op} onChange={(e) => { setOp(e.target.value); setVal(""); }}>
             <option value="">Bulk edit…</option><option value="publish">Publish</option><option value="draft">Set to draft</option><option value="featured_on">Feature on home</option><option value="featured_off">Unfeature</option><option value="category">Set category</option><option value="price_pct">Change price by %</option><option value="price_set">Set price</option><option value="stock_add">Add stock</option><option value="stock_set">Set stock</option><option value="delete">Delete</option>
-          </select>
-          {op === "category" && <select aria-label="Category" className="field !min-h-9 !w-auto !py-1 text-sm" value={val} onChange={(e) => setVal(e.target.value)}><option value="">None</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>}
+          </Select>
+          {op === "category" && <Select aria-label="Category" className="field !min-h-9 !w-auto !py-1 text-sm" value={val} onChange={(e) => setVal(e.target.value)}><option value="">None</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>}
           {needsValue && op !== "category" && <input aria-label="Value" className="field !min-h-9 !w-28 !py-1 text-sm" value={val} onChange={(e) => setVal(e.target.value)} placeholder={op === "price_pct" ? "-10 or 15" : "value"} inputMode="decimal" />}
           <button className={`btn btn-sm ${op === "delete" ? "btn-danger" : "btn-primary"}`} disabled={pending || !op} onClick={apply}>{pending && <span className="spinner" />}Apply</button>
           <button className="btn btn-ghost btn-sm ms-auto" onClick={() => setSel(new Set())}>Clear</button>

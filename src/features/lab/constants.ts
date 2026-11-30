@@ -10,13 +10,14 @@ export const STATUS_META: Record<LabStatus, { label: string; color: string }> = 
   winner: { label: "Winner", color: "#16a34a" },
   dropped: { label: "Dropped", color: "#dc2626" },
 };
-export const PRIORITIES = [{ value: 1, label: "High" }, { value: 2, label: "Normal" }, { value: 3, label: "Low" }] as const;
+export const PRIORITIES = [{ value: 1, label: "High", color: "#dc2626" }, { value: 2, label: "Normal", color: "#d97706" }, { value: 3, label: "Low", color: "#64748b" }] as const;
 export const LINK_TYPES = ["competitor", "supplier", "ad_library", "landing", "inspiration", "other"] as const;
 export const LINK_LABEL: Record<(typeof LINK_TYPES)[number], string> = { competitor: "Competitor", supplier: "Supplier", ad_library: "Ad library", landing: "Landing page", inspiration: "Inspiration", other: "Other" };
 export const LANGUAGES = ["darija", "ar", "fr", "en"] as const;
 export const LANGUAGE_LABEL: Record<(typeof LANGUAGES)[number], string> = { darija: "Darija", ar: "Arabic", fr: "French", en: "English" };
 export const PLATFORMS = ["facebook", "instagram", "tiktok", "snapchat", "google", "youtube", "other"] as const;
 export const CREATIVE_STATUSES = ["draft", "ready", "running", "paused", "winner", "loser"] as const;
+export const CREATIVE_STATUS_COLOR: Record<(typeof CREATIVE_STATUSES)[number], string> = { draft: "#64748b", ready: "#2563eb", running: "#0d9488", paused: "#d97706", winner: "#16a34a", loser: "#dc2626" };
 
 export const NOTE_TYPES = ["research", "competitor", "supplier", "creative", "learning", "decision"] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
@@ -29,6 +30,7 @@ export const NOTE_META: Record<NoteType, { label: string; color: string }> = {
   decision: { label: "Decision", color: "#16a34a" },
 };
 export const AD_STATUSES = ["active", "inactive", "unknown"] as const;
+export const AD_STATUS_COLOR: Record<(typeof AD_STATUSES)[number], string> = { active: "#16a34a", inactive: "#64748b", unknown: "#d97706" };
 
 export const DEFAULT_CHECKLIST = [
   "Check competitors and the ad library",

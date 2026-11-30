@@ -6,6 +6,7 @@ import { getDb, schema } from "@/db";
 import { Empty, PageHeader, Pager, FilterBar, FbItem } from "@/features/admin/components/ui";
 import { one, pageNum } from "@/features/settings/lib";
 import { ActivityTable, type ActivityRow } from "./_components/activity-table";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Activity log" };
 const PER = 50;
@@ -51,7 +52,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       {areas.length > 1 && <nav aria-label="Filter by area" className="mb-3 flex flex-wrap gap-2">{chip("All", "")}{areas.map((a) => chip(a, a + "."))}</nav>}
       <FilterBar actions={<><button className="btn btn-primary">Filter</button>{filtered && <Link href="/admin/activity" className="btn btn-outline">Clear</Link>}</>}>
         <FbItem label="Search" grow><input id="f-q" name="q" type="search" defaultValue={q} placeholder="Action, id, user or details…" className="field" /></FbItem>
-        <FbItem label="User"><select id="f-user" name="user" defaultValue={user} className="field"><option value="">Everyone</option>{users.map((u) => u.n && <option key={u.n} value={u.n}>{u.n}</option>)}</select></FbItem>
+        <FbItem label="User"><Select id="f-user" name="user" defaultValue={user} className="field"><option value="">Everyone</option>{users.map((u) => u.n && <option key={u.n} value={u.n}>{u.n}</option>)}</Select></FbItem>
         <FbItem label="Action starts with"><input id="f-action" name="action" defaultValue={action} placeholder="order. / settings." className="field" dir="ltr" /></FbItem>
         <FbItem wide><DateRangeField from={from} to={to} label="Date range" /></FbItem>
       </FilterBar>

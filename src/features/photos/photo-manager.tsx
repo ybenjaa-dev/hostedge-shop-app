@@ -8,6 +8,7 @@ import { fileUrl } from "@/lib/storage";
 import { matchPhoto } from "@/lib/photo-match";
 import { attachProductPhotos, setCategoryPhoto } from "./actions";
 import type { PhotoCategory, PhotoProduct } from "./queries";
+import { Select } from "@/components/ui/select";
 
 type Row = { id: string; file: File; preview: string; productId: string; slot: number; mode: "main" | "add"; state: "idle" | "up" | "done" | "error"; note?: string };
 const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
@@ -106,13 +107,13 @@ export function PhotoManager({ products, categories }: { products: PhotoProduct[
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.preview} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1 basis-40"><p className="truncate text-sm font-semibold">{r.file.name}</p><p className="text-xs text-muted">{r.file.size >= 1048576 ? `${(r.file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(r.file.size / 1024))} KB`}</p></div>
-                  <select aria-label={`Product for ${r.file.name}`} className="field !min-h-10 min-w-0 flex-1 basis-48" value={r.productId} onChange={(e) => patch(r.id, { productId: e.target.value })} disabled={r.state === "done" || busy === "bulk"}>
+                  <Select aria-label={`Product for ${r.file.name}`} className="field !min-h-10 min-w-0 flex-1 basis-48" value={r.productId} onChange={(e) => patch(r.id, { productId: e.target.value })} disabled={r.state === "done" || busy === "bulk"}>
                     <option value="">— choose a product —</option>
                     {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
-                  <select aria-label="Photo role" className="field !min-h-10 w-40" value={r.mode} onChange={(e) => patch(r.id, { mode: e.target.value as "main" | "add" })} disabled={r.state === "done" || busy === "bulk"}>
+                  </Select>
+                  <Select aria-label="Photo role" className="field !min-h-10 w-40" value={r.mode} onChange={(e) => patch(r.id, { mode: e.target.value as "main" | "add" })} disabled={r.state === "done" || busy === "bulk"}>
                     <option value="main">Main photo</option><option value="add">Extra photo</option>
-                  </select>
+                  </Select>
                   <span className="w-24 text-sm font-semibold" role="status">
                     {r.state === "up" && <span className="inline-flex items-center gap-1 text-muted"><Loader2 className="size-4 animate-spin" aria-hidden />Uploading</span>}
                     {r.state === "done" && <span className="inline-flex items-center gap-1 text-ok"><CheckCircle2 className="size-4" aria-hidden />Saved</span>}

@@ -11,6 +11,7 @@ import { getVapid } from "@/features/push/server";
 import { audienceChips, fmtDate, parseAudience, parseErrors, pct, type PushRow } from "@/features/push/format";
 import { ensureLangs } from "@/lib/languages";
 import { labelOf } from "@/lib/i18n-core";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Push notifications" };
 
@@ -82,7 +83,7 @@ export default async function PushPage({ searchParams }: { searchParams: Promise
       <Panel title="History" actions={<span className="text-sm text-muted">{total} message{total === 1 ? "" : "s"}</span>}>
         <FilterBar hidden={{ sort: params.sort, dir: params.dir }} actions={filtering ? <a href="/admin/push" className="btn btn-ghost btn-sm">Clear</a> : undefined}>
           <FbItem label="Search" grow wide><input type="search" name="q" defaultValue={q} placeholder="Title or message…" maxLength={80} className="field" aria-label="Search notifications" /></FbItem>
-          <FbItem label="Status"><select name="status" defaultValue={status} className="field" aria-label="Filter by status"><option value="">All</option><option value="sent">Sent</option><option value="sending">Sending</option></select></FbItem>
+          <FbItem label="Status"><Select name="status" defaultValue={status} className="field" aria-label="Filter by status"><option value="">All</option><option value="sent" data-color="#16a34a">Sent</option><option value="sending" data-color="#d97706">Sending</option></Select></FbItem>
         </FilterBar>
         <div className="mt-4">
           {rows.length === 0 ? (

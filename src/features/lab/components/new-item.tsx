@@ -6,6 +6,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { LAB_STATUSES, PRIORITIES, STATUS_META } from "../constants";
 import { saveItemAction } from "../actions";
 import { str, useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
+import { DateField } from "@/features/admin/components/date-picker";
 
 export function NewItemButton({ className = "btn btn-primary", startOpen = false }: { className?: string; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
@@ -25,10 +27,10 @@ export function NewItemButton({ className = "btn btn-primary", startOpen = false
           <div><label className="label" htmlFor="ln-name">Product name</label><input id="ln-name" name="name" required maxLength={120} className="field" data-autofocus placeholder="Magnetic building blocks" /></div>
           <div><label className="label" htmlFor="ln-niche">Niche</label><input id="ln-niche" name="niche" maxLength={80} className="field" placeholder="Kids toys" /></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><label className="label" htmlFor="ln-status">Stage</label><select id="ln-status" name="status" className="field" defaultValue="idea">{LAB_STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}</select></div>
-            <div><label className="label" htmlFor="ln-prio">Priority</label><select id="ln-prio" name="priority" className="field" defaultValue="2">{PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></div>
-            <div><label className="label" htmlFor="ln-start">Test starts</label><input id="ln-start" name="startDate" type="date" className="field" /></div>
-            <div><label className="label" htmlFor="ln-end">Decide by</label><input id="ln-end" name="endDate" type="date" className="field" /></div>
+            <div><label className="label" htmlFor="ln-status">Stage</label><Select id="ln-status" name="status" className="field" defaultValue="idea">{LAB_STATUSES.map((s) => <option key={s} value={s} data-color={STATUS_META[s].color}>{STATUS_META[s].label}</option>)}</Select></div>
+            <div><label className="label" htmlFor="ln-prio">Priority</label><Select id="ln-prio" name="priority" className="field" defaultValue="2">{PRIORITIES.map((p) => <option key={p.value} value={p.value} data-color={p.color}>{p.label}</option>)}</Select></div>
+            <DateField label="Test starts" name="startDate" />
+            <DateField label="Decide by" name="endDate" />
           </div>
         </form>
       </Dialog>

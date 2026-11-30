@@ -5,6 +5,7 @@ import { AdminForm } from "@/features/admin/components/admin-form";
 import { Field, ImageField } from "@/features/admin/components/fields";
 import { useLangMetas } from "@/components/lang-context";
 import { sendPushAction, countAudienceAction } from "../actions";
+import { Select } from "@/components/ui/select";
 
 /** Compose a message, pick who gets it, see how many devices that is, and send. */
 export function PushCompose({ total, countries, cities, brand }: { total: number; countries: string[]; cities: string[]; brand: { name: string; icon: string } }) {
@@ -35,10 +36,10 @@ export function PushCompose({ total, countries, cities, brand }: { total: number
         <fieldset className="rounded-2xl border border-line p-4">
           <legend className="label !px-1">Who receives it</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Language" htmlFor="pl"><select id="pl" name="lang" className="field" defaultValue=""><option value="">All</option>{metas.map((m) => <option key={m.code} value={m.code}>{m.native}</option>)}</select></Field>
-            <Field label="Customers" htmlFor="po"><select id="po" name="ordered" className="field" defaultValue=""><option value="">Everyone</option><option value="yes">Already ordered</option><option value="no">Never ordered</option></select></Field>
-            <Field label="Country" htmlFor="pc"><select id="pc" name="country" className="field" defaultValue=""><option value="">All</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
-            <Field label="City" htmlFor="pci"><select id="pci" name="city" className="field" defaultValue=""><option value="">All</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
+            <Field label="Language" htmlFor="pl"><Select id="pl" name="lang" className="field" defaultValue=""><option value="">All</option>{metas.map((m) => <option key={m.code} value={m.code}>{m.native}</option>)}</Select></Field>
+            <Field label="Customers" htmlFor="po"><Select id="po" name="ordered" className="field" defaultValue=""><option value="">Everyone</option><option value="yes">Already ordered</option><option value="no">Never ordered</option></Select></Field>
+            <Field label="Country" htmlFor="pc"><Select id="pc" name="country" className="field" defaultValue=""><option value="">All</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+            <Field label="City" htmlFor="pci"><Select id="pci" name="city" className="field" defaultValue=""><option value="">All</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
           </div>
           <p className="mt-3 flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-brand" aria-hidden />{n} subscribed device{n === 1 ? "" : "s"} match</p>
         </fieldset>

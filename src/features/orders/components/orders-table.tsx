@@ -11,6 +11,7 @@ import { ORDER_STATUSES } from "@/lib/order-status";
 import { formatMoney } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import { Badge } from "@/features/admin/components/ui";
+import { Select } from "@/components/ui/select";
 
 export type Row = { id: string; number: string; status: string; name: string; phone: string; city: string; total: number; currency: string; carrierId: string | null; trackingNumber: string | null; attempts: number; createdAt: number; itemsCount: number; shipmentError: string | null };
 type Carrier = { id: string; name: string };
@@ -57,13 +58,13 @@ export function OrdersTable({ rows, labels, colors, carriers, bulkCarrier, statu
           {statuses.includes("confirmed") && <button className="btn btn-primary btn-sm" disabled={pending} onClick={() => bulk("confirmed")}><CheckCircle2 className="size-4" />Confirm</button>}
           <button className="btn btn-outline btn-sm" disabled={pending} onClick={() => { setTo(bulkStatuses.includes("confirmed") ? "confirmed" : bulkStatuses[0] ?? ""); setNote(""); setModal(true); }}><RefreshCw className="size-4" />Change status…</button>
           {bulkCarrier && carriers.length > 0 && (
-            <select aria-label="Send to carrier" className="field !min-h-9 !w-auto !py-1 text-sm" disabled={pending} value="" onChange={(e) => {
+            <Select aria-label="Send to carrier" className="field !min-h-9 !w-auto !py-1 text-sm" disabled={pending} value="" onChange={(e) => {
               const c = e.target.value; if (!c) return;
               start(async () => { const r = await bulkCarrier(ids, c); const bad = r.filter((x) => !x.ok); toast(bad.length ? "error" : "success", bad.length ? `${r.length - bad.length} sent, ${bad.length} failed: ${bad[0]!.error}` : `${r.length} sent to carrier`); location.reload(); });
             }}>
               <option value="">Send to carrier…</option>
               {carriers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           )}
           {canPrint && <a className="btn btn-outline btn-sm" target="_blank" href={`/admin/print?type=slip&ids=${ids.join(",")}`}><Printer className="size-4" />Packing slips</a>}
           <a className="btn btn-outline btn-sm" href={`/admin/orders/export?ids=${ids.join(",")}`}><Download className="size-4" />CSV</a>

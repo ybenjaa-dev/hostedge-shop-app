@@ -14,6 +14,7 @@ import { nowMs } from "@/features/settings/lib";
 import { ActionButton } from "@/features/settings/components/action-button";
 import { CouponFields } from "@/features/catalog-admin/components/coupon-fields";
 import { saveCoupon, deleteCoupon } from "@/features/catalog-admin/promo-actions";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Coupons" };
 type Coupon = typeof schema.coupons.$inferSelect;
@@ -68,7 +69,7 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
       {coupons.length > 0 && (
         <FilterBar>
           <FbItem grow label="Search"><input name="q" defaultValue={sp.q ?? ""} placeholder="Code…" className="field" dir="ltr" /></FbItem>
-          <FbItem label="Status"><select name="status" defaultValue={want ?? ""} className="field"><option value="">All</option>{STATUSES.map((x) => <option key={x} value={x} className="capitalize">{x[0]!.toUpperCase() + x.slice(1)}</option>)}</select></FbItem>
+          <FbItem label="Status"><Select name="status" defaultValue={want ?? ""} className="field"><option value="">All</option>{STATUSES.map((x) => <option key={x} value={x} data-color={{ live: "#16a34a", scheduled: "#2563eb", "used up": "#d97706", expired: "#64748b", inactive: "#dc2626" }[x]}>{x[0]!.toUpperCase() + x.slice(1)}</option>)}</Select></FbItem>
         </FilterBar>
       )}
       {coupons.length === 0 ? <Empty title="No coupons yet" hint="Create a code like WELCOME10 to reward first-time buyers." action={<Drawer trigger={<><Plus className="size-4" aria-hidden />New coupon</>} triggerClassName="btn btn-primary btn-sm" title="New coupon" sub="Preview on top shows what customers see."><CouponForm cur={cur} /></Drawer>} />

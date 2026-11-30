@@ -7,6 +7,7 @@ import { tr } from "@/lib/i18n-core";
 import { PageHeader, Empty, Pager, FilterBar, FbItem } from "@/features/admin/components/ui";
 import { ExportButton } from "@/features/admin/components/export-button";
 import { ProductsTable } from "@/features/catalog-admin/products-table";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Products" };
 
@@ -38,11 +39,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       </nav>
       <FilterBar actions={<><button className="btn btn-primary">Filter</button>{(sp.q || sp.status || sp.category || sp.stock || sp.sort) && <Link href="/admin/products" className="btn btn-ghost">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={sp.q} placeholder="Search name, SKU…" aria-label="Search" className="field" /></FbItem>
-        <FbItem><select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className="field"><option value="">Any status</option><option value="published">Published</option><option value="draft">Draft</option></select></FbItem>
-        <FbItem><select name="category" defaultValue={sp.category ?? ""} aria-label="Category" className="field"><option value="">All categories</option>{catOpts.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></FbItem>
-        <FbItem><select name="sort" defaultValue={sp.sort ?? ""} aria-label="Sort by" className="field">
+        <FbItem><Select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className="field"><option value="">Any status</option><option value="published" data-color="#16a34a">Published</option><option value="draft" data-color="#d97706">Draft</option></Select></FbItem>
+        <FbItem><Select name="category" defaultValue={sp.category ?? ""} aria-label="Category" className="field"><option value="">All categories</option>{catOpts.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select></FbItem>
+        <FbItem><Select name="sort" defaultValue={sp.sort ?? ""} aria-label="Sort by" className="field">
           <option value="">Recently updated</option><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="stock_asc">Stock: low to high</option><option value="stock_desc">Stock: high to low</option>
-        </select></FbItem>
+        </Select></FbItem>
         {sp.stock && <input type="hidden" name="stock" value={sp.stock} />}
       </FilterBar>
       {rows.length === 0 ? (sp.q || sp.status || sp.category || sp.stock

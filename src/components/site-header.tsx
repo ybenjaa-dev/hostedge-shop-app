@@ -8,6 +8,7 @@ import { formatPhoneIntl } from "@/lib/phone";
 import { LangSwitcher } from "./lang-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { CartButton } from "@/features/checkout/components/cart-button";
+import { Select } from "@/components/ui/select";
 
 /** Classic three-tier header: utility bar · logo + wide search + help · department nav. */
 export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang; t: TFn; categories: { slug: string; name: string }[] }) {
@@ -24,10 +25,10 @@ export function SiteHeader({ s, lang, t, categories }: { s: Settings; lang: Lang
   const searchForm = (idp: string) => (
     <form action="/shop" role="search" className="flex w-full">
       <label className="sr-only" htmlFor={`${idp}-q`}>{t("nav.search")}</label>
-      {s.header.searchCategories && <select name="category" aria-label={t("shop.category")} className="field hidden !w-56 shrink-0 !rounded-e-none !border-e-0 bg-sunken font-semibold md:block" defaultValue="">
+      {s.header.searchCategories && <Select name="category" aria-label={t("shop.category")} className="field hidden !w-56 shrink-0 !rounded-e-none !border-e-0 bg-sunken font-semibold md:block" defaultValue="">
         <option value="">{t("shop.allCategories")}</option>
         {categories.map((c) => <option key={c.slug} value={c.slug}>{tr(c.name, lang)}</option>)}
-      </select>}
+      </Select>}
       <input id={`${idp}-q`} name="q" type="search" placeholder={t("shop.searchPh")} className={`field min-w-0 flex-1 ${s.header.searchCategories ? "md:!rounded-none" : "md:!rounded-e-none"}`} enterKeyHint="search" />
       <button className="btn btn-primary !rounded-s-none px-4" aria-label={t("common.search")}><Search className="size-5" /></button>
     </form>

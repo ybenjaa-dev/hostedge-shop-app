@@ -7,3 +7,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+**No native form popups, anywhere (theme overlays too):** never `<select>`, `<datalist>`, date/time/color inputs or `window.alert/confirm/prompt`. Use `Select`, `DateField`, `ColorSwatch`, `SuggestInput`, `useConfirm`; colour-code status and priority options with `data-color`.

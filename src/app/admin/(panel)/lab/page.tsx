@@ -15,6 +15,7 @@ import { Compare } from "@/features/lab/components/compare";
 import { Notes } from "@/features/lab/components/notes";
 import { QuickAdd } from "@/features/lab/components/quick-add";
 import { NewItemButton } from "@/features/lab/components/new-item";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Product Lab" };
 
@@ -72,13 +73,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
       {(view === "board" || view === "table" || view === "plan") && (
         <FilterBar hidden={{ view, month: view === "plan" ? month : undefined }} actions={<><button className="btn btn-primary">Filter</button>{filtered && <Link className="btn btn-ghost" href={`/admin/lab?view=${view}`}>Clear</Link>}</>}>
           <FbItem label="Search" grow><input name="q" defaultValue={f.q} className="field" placeholder="Name, note, ad or link" aria-label="Search" /></FbItem>
-          <FbItem label="Stage"><select name="status" defaultValue={f.status} className="field" aria-label="Stage"><option value="">All stages</option>{LAB_STATUSES.map((x) => <option key={x} value={x}>{STATUS_META[x].label}</option>)}</select></FbItem>
-          <FbItem label="Niche"><select name="niche" defaultValue={f.niche} className="field" aria-label="Niche"><option value="">All niches</option>{niches.map((n) => <option key={n} value={n}>{n}</option>)}</select></FbItem>
-          <FbItem label="Priority"><select name="priority" defaultValue={String(f.priority ?? "")} className="field" aria-label="Priority"><option value="">Any</option>{PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></FbItem>
-          <FbItem label="Score"><select name="score" defaultValue={one(sp.score)} className="field" aria-label="Minimum score"><option value="">Any</option>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}+ of 5</option>)}</select></FbItem>
-          <FbItem label="Ads"><select name="ads" defaultValue={one(sp.ads)} className="field" aria-label="Ads"><option value="">Any</option><option value="1">Has ads</option></select></FbItem>
-          <FbItem label="Show"><select name="archived" defaultValue={one(sp.archived)} className="field" aria-label="Show"><option value="">Active</option><option value="1">Archived</option></select></FbItem>
-          <FbItem label="Sort"><select name="sort" defaultValue={f.sort} className="field" aria-label="Sort"><option value="">Last change</option><option value="score">Best score</option><option value="name">Name</option><option value="priority">Priority</option><option value="start">Start date</option></select></FbItem>
+          <FbItem label="Stage"><Select name="status" defaultValue={f.status} className="field" aria-label="Stage"><option value="">All stages</option>{LAB_STATUSES.map((x) => <option key={x} value={x} data-color={STATUS_META[x].color}>{STATUS_META[x].label}</option>)}</Select></FbItem>
+          <FbItem label="Niche"><Select name="niche" defaultValue={f.niche} className="field" aria-label="Niche"><option value="">All niches</option>{niches.map((n) => <option key={n} value={n}>{n}</option>)}</Select></FbItem>
+          <FbItem label="Priority"><Select name="priority" defaultValue={String(f.priority ?? "")} className="field" aria-label="Priority"><option value="">Any</option>{PRIORITIES.map((p) => <option key={p.value} value={p.value} data-color={p.color}>{p.label}</option>)}</Select></FbItem>
+          <FbItem label="Score"><Select name="score" defaultValue={one(sp.score)} className="field" aria-label="Minimum score"><option value="">Any</option>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}+ of 5</option>)}</Select></FbItem>
+          <FbItem label="Ads"><Select name="ads" defaultValue={one(sp.ads)} className="field" aria-label="Ads"><option value="">Any</option><option value="1">Has ads</option></Select></FbItem>
+          <FbItem label="Show"><Select name="archived" defaultValue={one(sp.archived)} className="field" aria-label="Show"><option value="">Active</option><option value="1">Archived</option></Select></FbItem>
+          <FbItem label="Sort"><Select name="sort" defaultValue={f.sort} className="field" aria-label="Sort"><option value="">Last change</option><option value="score">Best score</option><option value="name">Name</option><option value="priority">Priority</option><option value="start">Start date</option></Select></FbItem>
         </FilterBar>
       )}
       {view === "compare" ? <Compare items={compared} choices={all.map((i) => ({ id: i.id, name: i.name }))} currency={cur} />
@@ -86,7 +87,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
           <>
             <FilterBar hidden={{ view: "notes" }}>
               <FbItem label="Search all notes" grow><input name="q" defaultValue={f.q} className="field" placeholder="Words, tag or product" aria-label="Search all notes" /></FbItem>
-              <FbItem label="Type"><select name="type" defaultValue={type} className="field" aria-label="Type"><option value="">All types</option>{NOTE_TYPES.map((t) => <option key={t} value={t}>{NOTE_META[t].label}</option>)}</select></FbItem>
+              <FbItem label="Type"><Select name="type" defaultValue={type} className="field" aria-label="Type"><option value="">All types</option>{NOTE_TYPES.map((t) => <option key={t} value={t} data-color={NOTE_META[t].color}>{NOTE_META[t].label}</option>)}</Select></FbItem>
             </FilterBar>
             <Notes notes={found} canEdit={canEdit} />
           </>

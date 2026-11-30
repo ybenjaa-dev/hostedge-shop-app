@@ -10,6 +10,7 @@ import { addResultAction, saveItemAction } from "../actions";
 import type { LabResult } from "../server";
 import { RemoveButton } from "./entries";
 import { str, useLabAction } from "./use-lab-action";
+import { DateField } from "@/features/admin/components/date-picker";
 
 const MONEY_FIELDS = [["sellPrice", "Sell price"], ["productCost", "Product cost"], ["shipping", "Delivery fee (per delivered order)"], ["packaging", "Packaging"], ["confirmationFee", "Confirmation fee (per confirmed order)"], ["returnCost", "Return fee (per returned parcel)"]] as const;
 const RATE_FIELDS = [["confirmRate", "Expected confirmation %"], ["deliveryRate", "Expected delivery %"]] as const;
@@ -68,7 +69,7 @@ export function Results({ itemId, results, economics, currency, canEdit, today }
             const n = (k: string) => Number(str(f, k).replace(",", ".")) || 0;
             call(() => addResultAction({ itemId, date: str(f, "date"), spend: n("spend"), leads: n("leads"), confirmed: n("confirmed"), delivered: n("delivered"), returned: n("returned"), revenue: n("revenue"), note: str(f, "note") }), () => form.reset());
           }}>
-            <div><label className="label" htmlFor="r-date">Date</label><input id="r-date" name="date" type="date" required defaultValue={today} className="field" /></div>
+            <DateField label="Date" name="date" required clearable={false} defaultValue={today} />
             <div><label className="label" htmlFor="r-spend">Ad spend ({currency})</label><input id="r-spend" name="spend" inputMode="decimal" className="field num" dir="ltr" /></div>
             {COUNTS.map(([k, l]) => <div key={k}><label className="label" htmlFor={`r-${k}`}>{l}</label><input id={`r-${k}`} name={k} type="number" min={0} className="field num" dir="ltr" /></div>)}
             <div><label className="label" htmlFor="r-rev">Revenue ({currency})</label><input id="r-rev" name="revenue" inputMode="decimal" className="field num" dir="ltr" /></div>

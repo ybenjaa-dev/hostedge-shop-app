@@ -12,6 +12,7 @@ import { bulkItemsAction } from "../research-actions";
 import type { Strength } from "../ads";
 import { RemoteImage, ScoreBadge, StrengthBadge } from "./bits";
 import { useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
 
 export type ItemCard = {
   id: string; name: string; niche: string; status: LabStatus; priority: number; cover: string | null; adImage: string; dates: string; spend: string | null; leads: number; cpl: string;
@@ -43,8 +44,8 @@ export function ItemList({ cards, view, canEdit, archived }: { cards: ItemCard[]
       <b className="num px-1 text-sm">{selected.length} selected</b>
       {selected.length >= 2 && selected.length <= 5 && <Link className="btn btn-primary btn-sm" href={`/admin/lab?view=compare&ids=${selected.join(",")}`}><Columns2 className="size-4" aria-hidden />Compare</Link>}
       {canEdit && <>
-        <select aria-label="Move to stage" className="field !min-h-9 !w-auto !py-1 text-sm" value="" disabled={pending} onChange={(e) => bulk("status", { status: e.target.value })}><option value="" disabled>Move to…</option>{LAB_STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}</select>
-        <select aria-label="Set priority" className="field !min-h-9 !w-auto !py-1 text-sm" value="" disabled={pending} onChange={(e) => bulk("priority", { priority: e.target.value })}><option value="" disabled>Priority…</option>{PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select>
+        <Select aria-label="Move to stage" className="field !min-h-9 !w-auto !py-1 text-sm" value="" disabled={pending} onChange={(e) => bulk("status", { status: e.target.value })}><option value="" disabled>Move to…</option>{LAB_STATUSES.map((s) => <option key={s} value={s} data-color={STATUS_META[s].color}>{STATUS_META[s].label}</option>)}</Select>
+        <Select aria-label="Set priority" className="field !min-h-9 !w-auto !py-1 text-sm" value="" disabled={pending} onChange={(e) => bulk("priority", { priority: e.target.value })}><option value="" disabled>Priority…</option>{PRIORITIES.map((p) => <option key={p.value} value={p.value} data-color={p.color}>{p.label}</option>)}</Select>
         <button type="button" className="btn btn-outline btn-sm" disabled={pending} onClick={() => bulk(archived ? "restore" : "archive")}>{archived ? <ArchiveRestore className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}{archived ? "Restore" : "Archive"}</button>
         <button type="button" className="btn btn-ghost btn-sm text-danger" disabled={pending} onClick={async () => { if (await confirm({ message: `Delete ${selected.length} product(s) with everything in them? This cannot be undone.`, confirmLabel: "Delete", danger: true })) bulk("delete"); }}><Trash2 className="size-4" aria-hidden />Delete</button>
       </>}
@@ -111,7 +112,7 @@ export function ItemList({ cards, view, canEdit, archived }: { cards: ItemCard[]
                     </p>
                     {canEdit && (
                       <label className="mt-2 block"><span className="sr-only">Stage of {c.name}</span>
-                        <select className="field !min-h-10 !py-1 text-xs" value={c.status} disabled={pending} onChange={(e) => move(c.id, e.target.value as LabStatus)}>{LAB_STATUSES.map((x) => <option key={x} value={x}>{STATUS_META[x].label}</option>)}</select>
+                        <Select className="field !min-h-10 !py-1 text-xs" value={c.status} disabled={pending} onChange={(e) => move(c.id, e.target.value as LabStatus)}>{LAB_STATUSES.map((x) => <option key={x} value={x} data-color={STATUS_META[x].color}>{STATUS_META[x].label}</option>)}</Select>
                       </label>
                     )}
                   </li>

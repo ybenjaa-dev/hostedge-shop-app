@@ -6,6 +6,7 @@ import { PageHeader, Badge, Empty, Pager, FilterBar, FbItem, Stat } from "@/feat
 import { DataTable, Td } from "@/features/settings/components/table";
 import { one, pageNum } from "@/features/settings/lib";
 import { formatPhoneIntl } from "@/lib/phone";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Visitors" };
 const PER = 30;
@@ -44,11 +45,11 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       </div>
       <FilterBar actions={<><button className="btn btn-primary">Filter</button>{(q || country || device || push || conv || sort !== "recent") && <Link href="/admin/visitors" className="btn btn-outline">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={q} placeholder="IP, city, phone, device id…" aria-label="Search visitors" className="field" /></FbItem>
-        <FbItem><select name="country" defaultValue={country} className="field" aria-label="Country"><option value="">All countries</option>{(countries!.results as { v: string }[]).map((c) => <option key={c.v} value={c.v}>{flag(c.v)} {c.v}</option>)}</select></FbItem>
-        <FbItem><select name="device" defaultValue={device} className="field" aria-label="Device"><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select></FbItem>
-        <FbItem><select name="conv" defaultValue={conv} className="field" aria-label="Orders"><option value="">Ordered or not</option><option value="1">Ordered</option><option value="0">Never ordered</option></select></FbItem>
-        <FbItem><select name="push" defaultValue={push} className="field" aria-label="Push"><option value="">Push or not</option><option value="1">Push on</option></select></FbItem>
-        <FbItem><select name="sort" defaultValue={sort} className="field" aria-label="Sort by">{Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select></FbItem>
+        <FbItem><Select name="country" defaultValue={country} className="field" aria-label="Country"><option value="">All countries</option>{(countries!.results as { v: string }[]).map((c) => <option key={c.v} value={c.v}>{flag(c.v)} {c.v}</option>)}</Select></FbItem>
+        <FbItem><Select name="device" defaultValue={device} className="field" aria-label="Device"><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></Select></FbItem>
+        <FbItem><Select name="conv" defaultValue={conv} className="field" aria-label="Orders"><option value="">Ordered or not</option><option value="1">Ordered</option><option value="0">Never ordered</option></Select></FbItem>
+        <FbItem><Select name="push" defaultValue={push} className="field" aria-label="Push"><option value="">Push or not</option><option value="1">Push on</option></Select></FbItem>
+        <FbItem><Select name="sort" defaultValue={sort} className="field" aria-label="Sort by">{Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</Select></FbItem>
       </FilterBar>
       {n === 0 ? <Empty title="No visitors yet" hint="Visitors appear here once they accept the privacy notice on the shop." /> : (
         <DataTable minWidth="52rem" head={["Visitor", "Location", "Device", "Visits", "Orders", "Push", "Last seen"]}>

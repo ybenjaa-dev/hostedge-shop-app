@@ -13,6 +13,7 @@ import { fileUrl } from "@/lib/storage";
 import { MediaImageInput } from "@/features/media/image-input";
 import { MediaPicker } from "@/features/media/media-picker";
 import type { I18n } from "@/lib/i18n-core";
+import { Select } from "@/components/ui/select";
 
 type Img = { key: string; alt: string | null };
 type Offer = { qty: number; price: string; label: string; popular: boolean; image: string };
@@ -203,10 +204,10 @@ export function ProductForm({ data, categories, storeTemplate = "list", currency
 
         <div className="space-y-5">
           <section className="card space-y-4 p-5">
-            <Field label="Status" htmlFor="st"><select id="st" name="status" defaultValue={data.status} className="field"><option value="draft">Draft (hidden)</option><option value="published">Published</option></select></Field>
+            <Field label="Status" htmlFor="st"><Select id="st" name="status" defaultValue={data.status} className="field"><option value="draft" data-color="#d97706">Draft (hidden)</option><option value="published" data-color="#16a34a">Published</option></Select></Field>
             <Field label="Price" htmlFor="pr"><input id="pr" name="price" required inputMode="decimal" defaultValue={data.price} className="field" /></Field>
             <Field label="Compare-at price" htmlFor="cp" hint="Shown struck-through to display a discount."><input id="cp" name="compareAt" inputMode="decimal" defaultValue={data.compareAt} className="field" /></Field>
-            <Field label="Category" htmlFor="ct"><select id="ct" name="categoryId" defaultValue={data.categoryId} className="field"><option value="">— None —</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></Field>
+            <Field label="Category" htmlFor="ct"><Select id="ct" name="categoryId" defaultValue={data.categoryId} className="field"><option value="">— None —</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select></Field>
             <Field label="SKU" htmlFor="sk"><input id="sk" name="sku" defaultValue={data.sku} className="field" /></Field>
             <Field label="Stock (no variants)" htmlFor="sc"><input id="sc" name="stock" type="number" min={0} defaultValue={data.stock} className="field" /></Field>
             <Toggle name="trackStock" label="Track stock" hint="Off = always available." defaultChecked={data.trackStock} />

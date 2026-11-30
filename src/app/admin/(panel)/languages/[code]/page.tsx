@@ -9,6 +9,7 @@ import { one, pageNum } from "@/features/settings/lib";
 import { TranslateForm } from "@/features/languages/components/translate-form";
 import { ImportForm } from "@/features/languages/components/import-form";
 import { resetTranslations } from "@/features/languages/actions";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Translate" };
 const PER = 30;
@@ -54,7 +55,7 @@ export default async function TranslatePage({ params, searchParams }: { params: 
       </div>
       <FilterBar actions={<><button className="btn btn-primary">Filter</button>{(q || only) && <Link href={`/admin/languages/${code}`} className="btn btn-outline">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={q} placeholder="Search a text or key…" aria-label="Search texts" className="field" /></FbItem>
-        <FbItem><select name="only" defaultValue={only} className="field" aria-label="Show"><option value="">All texts</option><option value="missing">Not translated yet</option><option value="done">{builtin ? "Customised" : "Translated"}</option></select></FbItem>
+        <FbItem><Select name="only" defaultValue={only} className="field" aria-label="Show"><option value="">All texts</option><option value="missing">Not translated yet</option><option value="done">{builtin ? "Customised" : "Translated"}</option></Select></FbItem>
       </FilterBar>
       {slice.length === 0 ? <Empty title="No texts match" /> : <TranslateForm code={code} dir={meta.dir} rows={slice.map((k) => ({ key: k, source: sourceOf(k), value: mine[k] ?? pristineText(base, k), edited: k in mine }))} />}
       <Pager page={page} pages={Math.max(1, Math.ceil(filtered.length / PER))} base={`/admin/languages/${code}`} params={{ q, only }} />

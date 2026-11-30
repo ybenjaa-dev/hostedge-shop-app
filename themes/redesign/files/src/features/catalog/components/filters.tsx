@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { FilterExtras } from "./filter-extras";
+import { Select } from "@/components/ui/select";
 
 type Props = {
   action: string;
@@ -18,17 +19,17 @@ export function CatalogFilters({ action, values, categories, labels }: Props) {
       </div>
       <div>
         <label className="label" htmlFor={`${p}f-sort`}>{labels.sort}</label>
-        <select id={`${p}f-sort`} name="sort" defaultValue={values.sort} className="field">
+        <Select id={`${p}f-sort`} name="sort" defaultValue={values.sort} className="field">
           {Object.entries(labels.sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        </Select>
       </div>
       {categories.length > 0 && (
         <div>
           <label className="label" htmlFor={`${p}f-cat`}>{labels.category}</label>
-          <select id={`${p}f-cat`} name="category" defaultValue={values.category} className="field">
+          <Select id={`${p}f-cat`} name="category" defaultValue={values.category} className="field">
             <option value="">{labels.all}</option>
             {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-          </select>
+          </Select>
         </div>
       )}
       <div>

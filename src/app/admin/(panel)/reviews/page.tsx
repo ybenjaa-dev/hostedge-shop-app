@@ -11,6 +11,7 @@ import { Badge, Empty, FbItem, FilterBar, PageHeader, Pager, Panel, Stat } from 
 import { ActionButton } from "@/features/settings/components/action-button";
 import { one, pageNum } from "@/features/settings/lib";
 import { addReview, approveAllPendingReviews, deleteReview, setReviewStatus } from "@/features/catalog-admin/review-actions";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Reviews" };
 const PER = 25;
@@ -55,8 +56,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold"><Star className="size-4" aria-hidden />Add a review manually</summary>
           <div className="mt-4"><AdminForm action={addReview} submitLabel="Add review" resetOnSuccess>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Product" htmlFor="rv-prod"><select id="rv-prod" name="productId" required className="field" defaultValue=""><option value="" disabled>Choose…</option>{prods.map((p) => <option key={p.id} value={p.id}>{tr(p.name, "en") || p.id}</option>)}</select></Field>
-              <Field label="Rating" htmlFor="rv-rate"><select id="rv-rate" name="rating" className="field" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}</select></Field>
+              <Field label="Product" htmlFor="rv-prod"><Select id="rv-prod" name="productId" required className="field" defaultValue=""><option value="" disabled>Choose…</option>{prods.map((p) => <option key={p.id} value={p.id}>{tr(p.name, "en") || p.id}</option>)}</Select></Field>
+              <Field label="Rating" htmlFor="rv-rate"><Select id="rv-rate" name="rating" className="field" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}</Select></Field>
               <Field label="Customer name" htmlFor="rv-name"><input id="rv-name" name="name" required maxLength={80} className="field" /></Field>
               <Field label="City" htmlFor="rv-city"><input id="rv-city" name="city" maxLength={80} className="field" /></Field>
             </div>
@@ -66,8 +67,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       </Panel>
       <FilterBar hidden={{ status }} actions={<><button className="btn btn-primary">Filter</button>{hasFilter && <Link href={`/admin/reviews?status=${status}`} className="btn btn-outline">Clear</Link>}</>}>
         <FbItem grow><input name="q" defaultValue={q} placeholder="Search text, name or city…" aria-label="Search reviews" className="field" /></FbItem>
-        <FbItem><select name="rating" defaultValue={keep.rating} aria-label="Rating" className="field"><option value="">Any rating</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}</select></FbItem>
-        <FbItem><select name="product" defaultValue={productId} aria-label="Product" className="field"><option value="">All products</option>{prods.map((p) => <option key={p.id} value={p.id}>{tr(p.name, "en") || p.id}</option>)}</select></FbItem>
+        <FbItem><Select name="rating" defaultValue={keep.rating} aria-label="Rating" className="field"><option value="">Any rating</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}</Select></FbItem>
+        <FbItem><Select name="product" defaultValue={productId} aria-label="Product" className="field"><option value="">All products</option>{prods.map((p) => <option key={p.id} value={p.id}>{tr(p.name, "en") || p.id}</option>)}</Select></FbItem>
       </FilterBar>
       {rows.length === 0 ? <Empty title={hasFilter ? "No reviews match" : status === "pending" ? "Nothing to moderate" : "No reviews here"} hint={hasFilter ? "Try removing a filter." : "New customer reviews will show up in this list."} action={hasFilter ? <Link href={`/admin/reviews?status=${status}`} className="btn btn-outline btn-sm">Clear filters</Link> : undefined} /> : (
         <ul className="space-y-3">{rows.map(({ r, product }) => (

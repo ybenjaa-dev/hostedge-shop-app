@@ -17,6 +17,7 @@ import { COUNTRIES } from "@/lib/phone";
 import { allLangMetas, allLangs, labelOf } from "@/lib/i18n-core";
 import { DEFAULT_STATUS_DEFS, ORDER_STATUSES } from "@/lib/order-status";
 import { saveStore, saveSocial, saveCheckout, saveAnalytics, saveStatuses, saveTemplates, saveEngage } from "../actions/save";
+import { Select } from "@/components/ui/select";
 
 export function StoreSection({ s }: { s: Settings }) {
   const st = s.store;
@@ -39,13 +40,13 @@ export function StoreSection({ s }: { s: Settings }) {
       <Panel title="Region & currency">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Home country" htmlFor="country">
-            <select id="country" name="country" defaultValue={st.country} className="field">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name.en}</option>)}</select>
+            <Select id="country" name="country" defaultValue={st.country} className="field">{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name.en}</option>)}</Select>
           </Field>
           <Field label="Currency" htmlFor="currency" hint="Changing currency does not convert existing prices.">
-            <select id="currency" name="currency" defaultValue={st.currency} className="field">{Object.entries(CURRENCIES).map(([k, v]) => <option key={k} value={k}>{k} — {v.name}</option>)}</select>
+            <Select id="currency" name="currency" defaultValue={st.currency} className="field">{Object.entries(CURRENCIES).map(([k, v]) => <option key={k} value={k}>{k} — {v.name}</option>)}</Select>
           </Field>
           <Field label="Default language" htmlFor="defaultLang" hint="Shown to first-time visitors.">
-            <select id="defaultLang" name="defaultLang" defaultValue={st.defaultLang} className="field">{allLangs().map((l) => <option key={l} value={l}>{labelOf(l)}</option>)}</select>
+            <Select id="defaultLang" name="defaultLang" defaultValue={st.defaultLang} className="field">{allLangs().map((l) => <option key={l} value={l}>{labelOf(l)}</option>)}</Select>
           </Field>
           <fieldset>
             <legend className="label">Languages offered</legend>

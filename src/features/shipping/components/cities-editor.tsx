@@ -5,6 +5,7 @@ import { DataTable } from "@/features/settings/components/table";
 import { AdminForm } from "@/features/admin/components/admin-form";
 import { Field } from "@/features/admin/components/fields";
 import { bulkRegionAction, saveCitiesAction } from "../actions";
+import { Select } from "@/components/ui/select";
 
 export type CityView = { id: string; name: string; region: string | null; fee: string; freeAbove: string; codAvailable: boolean; defaultCarrier: string | null };
 type CarrierOpt = { id: string; name: string };
@@ -34,11 +35,11 @@ export function CitiesEditor({ country, currency, cities, carriers }: { country:
           <div className="border-t border-line p-4">
             <AdminForm action={bulkRegionAction} submitLabel="Apply to region" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
               <input type="hidden" name="country" value={country} />
-              <Field label="Region"><select name="region" className="field" required defaultValue=""><option value="" disabled>Choose…</option>{regions.map((r) => <option key={r}>{r}</option>)}</select></Field>
+              <Field label="Region"><Select name="region" className="field" required defaultValue=""><option value="" disabled>Choose…</option>{regions.map((r) => <option key={r}>{r}</option>)}</Select></Field>
               <Field label={`Fee (${currency})`}><input name="fee" inputMode="decimal" className="field num" placeholder="keep" /></Field>
               <Field label={`Free above (${currency})`}><input name="free" inputMode="decimal" className="field num" placeholder="keep" /></Field>
-              <Field label="COD"><select name="cod" className="field" defaultValue=""><option value="">keep</option><option value="1">Available</option><option value="0">Not available</option></select></Field>
-              <Field label="Default carrier"><select name="dc" className="field" defaultValue=""><option value="">keep</option><option value="none">None</option>{carriers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+              <Field label="COD"><Select name="cod" className="field" defaultValue=""><option value="">keep</option><option value="1">Available</option><option value="0">Not available</option></Select></Field>
+              <Field label="Default carrier"><Select name="dc" className="field" defaultValue=""><option value="">keep</option><option value="none">None</option>{carriers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
             </AdminForm>
           </div>
         </details>
@@ -49,7 +50,7 @@ export function CitiesEditor({ country, currency, cities, carriers }: { country:
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a city…" aria-label="Search cities" className="field !ps-9" />
         </div>
-        {regions.length > 0 && <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Filter by region" className="field !w-auto"><option value="">All regions</option>{regions.map((r) => <option key={r}>{r}</option>)}</select>}
+        {regions.length > 0 && <Select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Filter by region" className="field !w-auto"><option value="">All regions</option>{regions.map((r) => <option key={r}>{r}</option>)}</Select>}
         <div role="group" aria-label="Quick filter" className="flex flex-wrap gap-1.5">
           {chips.map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`rounded-full border px-3 py-1.5 text-sm font-bold ${mode === id ? "border-brand bg-brand-soft text-brand" : "border-line hover:border-ink/40"}`}>{label}</button>)}
         </div>
@@ -64,8 +65,8 @@ export function CitiesEditor({ country, currency, cities, carriers }: { country:
               <td className="font-semibold">{c.name}{c.region && <span className="block text-xs font-normal text-muted">{c.region}</span>}</td>
               <td><input aria-label={`Fee ${c.name}`} name={`fee:${c.id}`} defaultValue={c.fee} inputMode="decimal" placeholder="default" className="field num !min-h-10 !py-1.5" /></td>
               <td><input aria-label={`Free above ${c.name}`} name={`free:${c.id}`} defaultValue={c.freeAbove} inputMode="decimal" placeholder="default" className="field num !min-h-10 !py-1.5" /></td>
-              <td><select aria-label={`COD ${c.name}`} name={`cod:${c.id}`} defaultValue={c.codAvailable ? "1" : "0"} className="field !min-h-10 !py-1.5"><option value="1">Yes</option><option value="0">No</option></select></td>
-              <td><select aria-label={`Default carrier ${c.name}`} name={`dc:${c.id}`} defaultValue={c.defaultCarrier ?? ""} className="field !min-h-10 !py-1.5"><option value="">None</option>{carriers.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></td>
+              <td><Select aria-label={`COD ${c.name}`} name={`cod:${c.id}`} defaultValue={c.codAvailable ? "1" : "0"} className="field !min-h-10 !py-1.5"><option value="1">Yes</option><option value="0">No</option></Select></td>
+              <td><Select aria-label={`Default carrier ${c.name}`} name={`dc:${c.id}`} defaultValue={c.defaultCarrier ?? ""} className="field !min-h-10 !py-1.5"><option value="">None</option>{carriers.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</Select></td>
             </tr>
           ))}
         </DataTable>

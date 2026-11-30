@@ -11,6 +11,7 @@ import { RemoveButton } from "./entries";
 import { CopyText } from "./bits";
 import { Markdown } from "./markdown";
 import { useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
 
 type Note = LabNote & { itemName?: string };
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -42,7 +43,7 @@ function Editor({ itemId, note, onClose }: { itemId: string; note: Note | null; 
         call(() => saveNoteAction({ itemId, id: note?.id, type: String(f.get("type")), title: String(f.get("title")), body, tags: String(f.get("tags")).split(",").map((t) => t.trim()).filter(Boolean).slice(0, 12), pinned: f.get("pinned") === "on" }), onClose);
       }}>
         <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
-          <label><span className="label">Type</span><select name="type" className="field" defaultValue={note?.type ?? "research"}>{NOTE_TYPES.map((t) => <option key={t} value={t}>{NOTE_META[t].label}</option>)}</select></label>
+          <label><span className="label">Type</span><Select name="type" className="field" defaultValue={note?.type ?? "research"}>{NOTE_TYPES.map((t) => <option key={t} value={t} data-color={NOTE_META[t].color}>{NOTE_META[t].label}</option>)}</Select></label>
           <label><span className="label">Title</span><input name="title" maxLength={160} dir="auto" className="field" defaultValue={note?.title} data-autofocus /></label>
         </div>
         <div>
@@ -74,7 +75,7 @@ export function Notes({ itemId, notes, canEdit, compact }: { itemId?: string; no
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {!compact && itemId && <input type="search" aria-label="Search these notes" placeholder="Search notes" className="field !w-auto min-w-0 flex-1 basis-40" value={q} onChange={(e) => setQ(e.target.value)} />}
-        {!compact && itemId && <select aria-label="Note type" className="field !w-auto" value={type} onChange={(e) => setType(e.target.value as NoteType | "")}><option value="">All types</option>{NOTE_TYPES.map((t) => <option key={t} value={t}>{NOTE_META[t].label}</option>)}</select>}
+        {!compact && itemId && <Select aria-label="Note type" className="field !w-auto" value={type} onChange={(e) => setType(e.target.value as NoteType | "")}><option value="">All types</option>{NOTE_TYPES.map((t) => <option key={t} value={t} data-color={NOTE_META[t].color}>{NOTE_META[t].label}</option>)}</Select>}
         {canEdit && itemId && <button type="button" className="btn btn-outline btn-sm ms-auto" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden />New note</button>}
       </div>
       {!list.length ? <Empty title={notes.length ? "No note matches" : "No notes yet"} hint="Research, competitors, supplier terms, creative ideas, what a test taught you, decisions." /> : (

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ClipboardPaste, ExternalLink, Pencil, Plus, RefreshCw } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge, Empty } from "@/features/admin/components/ui";
-import { AD_STATUSES } from "../constants";
+import { AD_STATUSES, AD_STATUS_COLOR } from "../constants";
 import { addAdFromTextAction, fetchAdLandingAction, saveAdAction } from "../research-actions";
 import { looksLikeAdText } from "../ads";
 import { domainOf } from "../classify";
@@ -12,6 +12,8 @@ import { CopyText, RemoteImage, StrengthBadge } from "./bits";
 import { AdPreview } from "./quick-add";
 import { RemoveButton } from "./entries";
 import { str, useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
+import { DateField } from "@/features/admin/components/date-picker";
 
 const IMAGE = /\.(jpe?g|png|webp|avif|gif)(\?|$)/i;
 export const adImage = (a: Pick<LabAd, "mediaUrl" | "landingImage">) => (IMAGE.test(a.mediaUrl) ? a.mediaUrl : a.landingImage);
@@ -83,10 +85,10 @@ function AdForm({ itemId, ad, onClose }: { itemId: string; ad: LabAd | null; onC
         }), onClose);
       }}>
         {TEXT_FIELDS.map(([k, label]) => <label key={k}><span className="label">{label}</span><input name={k} dir="auto" className="field" defaultValue={ad?.[k] ?? ""} data-autofocus={k === "advertiser" ? true : undefined} /></label>)}
-        <label><span className="label">Status</span><select name="status" className="field" defaultValue={ad?.status ?? "unknown"}>{AD_STATUSES.map((s) => <option key={s} value={s}>{s[0]!.toUpperCase() + s.slice(1)}</option>)}</select></label>
-        <label><span className="label">Started</span><input name="startDate" type="date" className="field" defaultValue={ad?.startDate ?? ""} /></label>
-        <label><span className="label">Stopped</span><input name="endDate" type="date" className="field" defaultValue={ad?.endDate ?? ""} /></label>
-        <label><span className="label">Last checked</span><input name="lastSeen" type="date" className="field" defaultValue={ad?.lastSeen ?? ""} /></label>
+        <label><span className="label">Status</span><Select name="status" className="field" defaultValue={ad?.status ?? "unknown"}>{AD_STATUSES.map((s) => <option key={s} value={s} data-color={AD_STATUS_COLOR[s]}>{s[0]!.toUpperCase() + s.slice(1)}</option>)}</Select></label>
+        <DateField label="Started" name="startDate" defaultValue={ad?.startDate ?? ""} />
+        <DateField label="Stopped" name="endDate" defaultValue={ad?.endDate ?? ""} />
+        <DateField label="Last checked" name="lastSeen" defaultValue={ad?.lastSeen ?? ""} />
         <label><span className="label">Ads using this creative</span><input name="duplicates" type="number" min={1} className="field num" defaultValue={ad?.duplicates ?? 1} /></label>
         <label><span className="label">Platforms (comma separated)</span><input name="platforms" className="field" defaultValue={ad?.platforms.join(", ")} /></label>
         <label><span className="label">Countries (comma separated)</span><input name="countries" className="field" defaultValue={ad?.countries.join(", ")} placeholder="MA, SA" /></label>

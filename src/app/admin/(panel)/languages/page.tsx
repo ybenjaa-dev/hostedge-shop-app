@@ -11,6 +11,7 @@ import { Field, Toggle } from "@/features/admin/components/fields";
 import { Flag } from "@/components/flags";
 import { AddLanguageForm } from "@/features/languages/components/add-form";
 import { makeDefaultLanguage, removeLanguage, saveLanguageDisplay, toggleLanguage } from "@/features/languages/actions";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Languages" };
 
@@ -69,16 +70,16 @@ export default async function LanguagesPage() {
                 <h3 className="display font-extrabold">Language switcher</h3>
                 <Toggle name="langShow" label="Show the language switcher" hint="Off hides it everywhere. Visitors keep the language you set as default." defaultChecked={ui.langSwitcher.show} />
                 <Toggle name="langMobile" label="Show it on phones" hint="Turn off to keep the mobile header clean." defaultChecked={ui.langSwitcher.mobile} />
-                <Field label="Looks like" htmlFor="lstyle"><select id="lstyle" name="style" defaultValue={ui.langSwitcher.style} className="field">
-                  <option value="flag-code">Flag + code (🇫🇷 FR)</option><option value="flag">Flag only</option><option value="code">Code only (FR)</option><option value="name">Language name (Français)</option></select></Field>
+                <Field label="Looks like" htmlFor="lstyle"><Select id="lstyle" name="style" defaultValue={ui.langSwitcher.style} className="field">
+                  <option value="flag-code">Flag + code (🇫🇷 FR)</option><option value="flag">Flag only</option><option value="code">Code only (FR)</option><option value="name">Language name (Français)</option></Select></Field>
                 <Toggle name="autoDetect" label="Detect the visitor's language" hint="First visit only: use the browser language if you offer it, otherwise the default." defaultChecked={ui.autoDetect} />
               </div>
               <div className="space-y-3 rounded-2xl border border-line p-4">
                 <h3 className="display font-extrabold">Light / dark switcher</h3>
                 <Toggle name="themeShow" label="Show the light/dark button" hint="Off hides it and ignores any earlier choice — everyone sees the default below." defaultChecked={ui.themeToggle.show} />
                 <Toggle name="themeMobile" label="Show it on phones" defaultChecked={ui.themeToggle.mobile} />
-                <Field label="Default appearance" htmlFor="tdef"><select id="tdef" name="themeDefault" defaultValue={ui.themeToggle.default} className="field">
-                  <option value="system">Follow the visitor&apos;s device</option><option value="light">Always start light</option><option value="dark">Always start dark</option></select></Field>
+                <Field label="Default appearance" htmlFor="tdef"><Select id="tdef" name="themeDefault" defaultValue={ui.themeToggle.default} className="field">
+                  <option value="system">Follow the visitor&apos;s device</option><option value="light">Always start light</option><option value="dark">Always start dark</option></Select></Field>
               </div>
             </div>
           </AdminForm>

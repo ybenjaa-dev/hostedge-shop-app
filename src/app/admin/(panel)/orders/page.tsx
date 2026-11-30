@@ -13,6 +13,7 @@ import { OrdersTable } from "@/features/orders/components/orders-table";
 import { PageHeader, Empty, Pager, FilterBar, FbItem, Stat } from "@/features/admin/components/ui";
 import { ExportButton } from "@/features/admin/components/export-button";
 import { bulkSendAction } from "@/features/orders/carrier-bridge";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Orders" };
 type SP = Record<string, string | undefined>;
@@ -60,8 +61,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </div>
       <FilterBar hidden={{ status: sp.status, sort: sp.sort }}>
         <FbItem grow><input name="q" defaultValue={sp.q} placeholder="Search phone, name, order #, tracking…" aria-label="Search" className="field" /></FbItem>
-        <FbItem><select name="city" defaultValue={sp.city ?? ""} aria-label="City" className="field"><option value="">All cities</option>{cities.results.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></FbItem>
-        <FbItem><select name="carrier" defaultValue={sp.carrier ?? ""} aria-label="Carrier" className="field"><option value="">All carriers</option><option value="none">No carrier</option>{carriers.results.map((c) => <option key={c.id} value={c.id}>{c.id}</option>)}</select></FbItem>
+        <FbItem><Select name="city" defaultValue={sp.city ?? ""} aria-label="City" className="field"><option value="">All cities</option>{cities.results.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></FbItem>
+        <FbItem><Select name="carrier" defaultValue={sp.carrier ?? ""} aria-label="Carrier" className="field"><option value="">All carriers</option><option value="none">No carrier</option>{carriers.results.map((c) => <option key={c.id} value={c.id}>{c.id}</option>)}</Select></FbItem>
         <FbItem wide><DateRangeField from={sp.from} to={sp.to} /></FbItem>
       </FilterBar>
       <div className="no-scrollbar -mt-1 mb-4 flex items-center gap-2 overflow-x-auto pb-1" aria-label="Date presets">

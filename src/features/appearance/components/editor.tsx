@@ -18,6 +18,8 @@ import { FONT_PAIRS, PALETTES } from "../presets";
 import { StorePreview, type AppearanceState, type Device, type PreviewData } from "./preview";
 import { SubmitButton } from "@/components/ui/submit";
 import { useAdminLangs, LangTabs } from "@/features/admin/components/lang-tabs";
+import { Select } from "@/components/ui/select";
+import { ColorSwatch } from "@/components/ui/color-swatch";
 
 const TABS = [["branding", "Branding", Palette], ["header", "Header", PanelTop], ["announcement", "Announce", Megaphone], ["hero", "Hero", ImageIcon], ["home", "Homepage", LayoutGrid], ["how", "How it works", ListOrdered], ["trust", "Trust", ShieldCheck], ["footer", "Footer", PanelBottom]] as const;
 type TabId = (typeof TABS)[number][0];
@@ -59,7 +61,7 @@ function ColorInput({ label, value, onChange, against, hint }: { label: string; 
     <div className="rounded-2xl border border-line bg-surface p-3">
       <label className="label" htmlFor={id}>{label}</label>
       <div className="flex items-center gap-2">
-        <input type="color" aria-label={`${label} picker`} value={valid ? value : "#000000"} onChange={(e) => onChange(e.target.value)} className="size-11 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-1" />
+        <ColorSwatch label={`${label} picker`} value={valid ? value : "#000000"} onChange={onChange} />
         <input id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!valid} maxLength={7} dir="ltr" className="field num min-w-0 flex-1 uppercase" />
       </div>
       {!valid ? <p className="err">Use a hex color like #0F766E</p> : (
@@ -379,7 +381,7 @@ export function AppearanceEditor({ initial, original, data, defaultLang }: { ini
                 <IconBtn label="Move down" disabled={i === v.trust.length - 1} onClick={() => set("trust", move(v.trust, i, 1))}><ArrowDown className="size-4" /></IconBtn>
                 <IconBtn label="Remove badge" danger onClick={() => set("trust", v.trust.filter((_, k) => k !== i))}><Trash2 className="size-4" /></IconBtn></div>}>
                 <div className="space-y-4">
-                  <div className="max-w-xs"><label className="label" htmlFor={`ti-${i}`}>Icon</label><select id={`ti-${i}`} className="field" value={b.icon} onChange={(e) => set("trust", v.trust.map((x, k) => (k === i ? { ...x, icon: e.target.value as TrustBadge["icon"] } : x)))}>{ICON_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}</select></div>
+                  <div className="max-w-xs"><label className="label" htmlFor={`ti-${i}`}>Icon</label><Select id={`ti-${i}`} className="field" value={b.icon} onChange={(e) => set("trust", v.trust.map((x, k) => (k === i ? { ...x, icon: e.target.value as TrustBadge["icon"] } : x)))}>{ICON_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}</Select></div>
                   <LangInputs label="Title" value={b.title} max={60} onChange={(t) => set("trust", v.trust.map((x, k) => (k === i ? { ...x, title: t } : x)))} />
                   <LangInputs label="Text" value={b.text} max={160} onChange={(t) => set("trust", v.trust.map((x, k) => (k === i ? { ...x, text: t } : x)))} />
                 </div>

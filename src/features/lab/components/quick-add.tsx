@@ -6,6 +6,7 @@ import { classify, QUICK_KINDS, QUICK_LABEL, type QuickKind } from "../classify"
 import { parseAdText } from "../ads";
 import { quickAddAction } from "../research-actions";
 import { useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
 
 export function AdPreview({ text }: { text: string }) {
   const p = parseAdText(text);
@@ -47,9 +48,9 @@ export function QuickAdd({ itemId, items }: { itemId?: string; items?: { id: str
         <>
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-40"><label className="label" htmlFor="quick-kind">Add as</label>
-              <select id="quick-kind" className="field" value={kind} onChange={(e) => setOverride(e.target.value as QuickKind)}>{QUICK_KINDS.map((k) => <option key={k} value={k}>{QUICK_LABEL[k]}</option>)}</select></div>
+              <Select id="quick-kind" className="field" value={kind} onChange={(e) => setOverride(e.target.value as QuickKind)}>{QUICK_KINDS.map((k) => <option key={k} value={k}>{QUICK_LABEL[k]}</option>)}</Select></div>
             {!itemId && <div className="min-w-0 flex-1 basis-48"><label className="label" htmlFor="quick-item">To product</label>
-              <select id="quick-item" className="field" value={target} onChange={(e) => setTarget(e.target.value)}><option value="">New product</option>{items?.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></div>}
+              <Select id="quick-item" className="field" value={target} onChange={(e) => setTarget(e.target.value)}><option value="">New product</option>{items?.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>}
             {!itemId && !target && <div className="min-w-0 flex-1 basis-48"><label className="label" htmlFor="quick-name">New product name</label><input id="quick-name" className="field" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Optional" /></div>}
             <button className="btn btn-primary" disabled={pending}><Plus className="size-4" aria-hidden />{pending ? "Adding…" : "Add"}</button>
           </div>

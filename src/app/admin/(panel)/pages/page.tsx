@@ -9,6 +9,7 @@ import { DataTable, Td } from "@/features/settings/components/table";
 import { ActionButton } from "@/features/settings/components/action-button";
 import { CopyButton } from "@/features/admin/components/copy-button";
 import { deletePage } from "@/features/catalog-admin/pages-actions";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Pages" };
 
@@ -34,7 +35,7 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
       {all.length > 0 && (
         <FilterBar>
           <FbItem grow label="Search"><input name="q" defaultValue={sp.q ?? ""} placeholder="Title or slug…" className="field" /></FbItem>
-          <FbItem label="Status"><select name="status" defaultValue={status} className="field"><option value="">All</option><option value="published">Published</option><option value="draft">Draft</option></select></FbItem>
+          <FbItem label="Status"><Select name="status" defaultValue={status} className="field"><option value="">All</option><option value="published" data-color="#16a34a">Published</option><option value="draft" data-color="#d97706">Draft</option></Select></FbItem>
         </FilterBar>
       )}
       {all.length === 0 ? <Empty title="No pages yet" hint="Create About, Shipping policy or Terms pages for your store." action={newBtn} />

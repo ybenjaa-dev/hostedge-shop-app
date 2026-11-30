@@ -5,6 +5,7 @@ import { runSetup, type SetupState } from "@/features/admin/setup-actions";
 import { SubmitButton } from "@/components/ui/submit";
 import { COUNTRIES } from "@/lib/phone";
 import { CURRENCIES } from "@/lib/money";
+import { Select } from "@/components/ui/select";
 
 export function SetupForm() {
   const [state, action] = useActionState<SetupState, FormData>(runSetup, undefined);
@@ -24,22 +25,22 @@ export function SetupForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="country">Country</label>
-            <select id="country" name="country" className="field" value={country} onChange={(e) => { setCountry(e.target.value); const c = COUNTRIES.find((x) => x.code === e.target.value); if (c) setCurrency(c.currency); }}>
+            <Select id="country" name="country" className="field" value={country} onChange={(e) => { setCountry(e.target.value); const c = COUNTRIES.find((x) => x.code === e.target.value); if (c) setCurrency(c.currency); }}>
               {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name.en} (+{c.dial})</option>)}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="label" htmlFor="currency">Currency</label>
-            <select id="currency" name="currency" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            <Select id="currency" name="currency" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
               {Object.entries(CURRENCIES).map(([k, v]) => <option key={k} value={k}>{k} — {v.name}</option>)}
-            </select>
+            </Select>
           </div>
         </div>
         <div>
           <label className="label" htmlFor="language">Default language</label>
-          <select id="language" name="language" className="field" defaultValue="fr">
+          <Select id="language" name="language" className="field" defaultValue="fr">
             <option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option>
-          </select>
+          </Select>
         </div>
       </fieldset>
       <fieldset className="space-y-4">

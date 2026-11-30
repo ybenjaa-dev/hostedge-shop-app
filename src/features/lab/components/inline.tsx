@@ -7,6 +7,8 @@ import { LAB_STATUSES, PRIORITIES, STATUS_META, type LabStatus } from "../consta
 import { createProductFromItemAction, deleteItemAction, saveItemAction } from "../actions";
 import { bulkItemsAction, duplicateItemAction } from "../research-actions";
 import { useLabAction } from "./use-lab-action";
+import { Select } from "@/components/ui/select";
+import { DateField } from "@/features/admin/components/date-picker";
 
 export type QuickFields = { id: string; name: string; niche: string; status: LabStatus; priority: number; startDate: string; endDate: string; notes: string };
 
@@ -16,10 +18,10 @@ export function QuickFacts({ item, canEdit }: { item: QuickFields; canEdit: bool
   const save = (patch: Record<string, string>) => call(() => saveItemAction({ id: item.id, ...patch }));
   return (
     <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={pending}>
-      <label><span className="label">Stage</span><select className="field" value={item.status} disabled={!canEdit || pending} onChange={(e) => save({ status: e.target.value })}>{LAB_STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}</select></label>
-      <label><span className="label">Priority</span><select className="field" value={item.priority} disabled={!canEdit || pending} onChange={(e) => save({ priority: e.target.value })}>{PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
-      <label><span className="label">Test starts</span><input key={item.startDate} type="date" className="field" defaultValue={item.startDate} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== item.startDate) save({ startDate: e.target.value }); }} /></label>
-      <label><span className="label">Decide by</span><input key={item.endDate} type="date" className="field" defaultValue={item.endDate} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== item.endDate) save({ endDate: e.target.value }); }} /></label>
+      <label><span className="label">Stage</span><Select className="field" value={item.status} disabled={!canEdit || pending} onChange={(e) => save({ status: e.target.value })}>{LAB_STATUSES.map((s) => <option key={s} value={s} data-color={STATUS_META[s].color}>{STATUS_META[s].label}</option>)}</Select></label>
+      <label><span className="label">Priority</span><Select className="field" value={item.priority} disabled={!canEdit || pending} onChange={(e) => save({ priority: e.target.value })}>{PRIORITIES.map((p) => <option key={p.value} value={p.value} data-color={p.color}>{p.label}</option>)}</Select></label>
+      <DateField key={`s${item.startDate}`} label="Test starts" name="startDate" defaultValue={item.startDate} disabled={!canEdit || pending} onChange={(v) => { if (v !== item.startDate) save({ startDate: v }); }} />
+      <DateField key={`e${item.endDate}`} label="Decide by" name="endDate" defaultValue={item.endDate} disabled={!canEdit || pending} onChange={(v) => { if (v !== item.endDate) save({ endDate: v }); }} />
     </div>
   );
 }

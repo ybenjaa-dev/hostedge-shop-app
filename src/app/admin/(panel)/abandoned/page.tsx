@@ -15,6 +15,7 @@ import { dismissAbandoned, restoreAbandoned } from "@/features/abandoned/actions
 import { listAbandoned, PER_PAGE } from "@/features/abandoned/queries";
 import { ABANDONED_STATUSES, STATUS_META, linesSubtotal, parseLines } from "@/features/abandoned/lib";
 import { ago, followupMessage, rowE164, rowProducts, rowStatus } from "@/features/abandoned/view";
+import { Select } from "@/components/ui/select";
 
 export const metadata = { title: "Abandoned orders" };
 type SP = Record<string, string | undefined>;
@@ -62,7 +63,7 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
         </a>
       </>}>
         <FbItem grow><input name="q" defaultValue={sp.q} placeholder="Search name, phone, product…" aria-label="Search" className="field" /></FbItem>
-        <FbItem><select name="city" defaultValue={sp.city ?? ""} aria-label="City" className="field"><option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</select></FbItem>
+        <FbItem><Select name="city" defaultValue={sp.city ?? ""} aria-label="City" className="field"><option value="">All cities</option>{cities.map((c) => <option key={c} value={c}>{c}</option>)}</Select></FbItem>
         <FbItem wide><DateRangeField from={sp.from} to={sp.to} /></FbItem>
       </FilterBar>
       {rows.length === 0 ? (

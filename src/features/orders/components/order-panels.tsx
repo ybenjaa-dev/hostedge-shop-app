@@ -9,6 +9,7 @@ import { DateField } from "@/features/admin/components/date-picker";
 import { addNoteAction, updateStatusAction, editOrderAction, setCarrierFeeAction, blockPhoneAction, unblockPhoneAction } from "../admin-actions";
 import { sendOneAction, manualTrackingAction } from "../carrier-bridge";
 import { useToast } from "@/components/toast";
+import { Select } from "@/components/ui/select";
 
 export function StatusPanel({ id, allowed, labels, current, initial, onDone }: { id: string; allowed: string[]; labels: Record<string, string>; current: string; initial?: string; onDone?: () => void }) {
   const [to, setTo] = useState(initial && allowed.includes(initial) ? initial : allowed[0] ?? "");
@@ -69,7 +70,7 @@ export function CarrierPanel({ orderId, status, carrierId, tracking, error, carr
   return (
     <div className="space-y-4">
       {error && <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm font-medium text-danger">Carrier error: {error}. The order is safe — fix the issue and retry.</p>}
-      <Field label="Carrier" htmlFor="car"><select id="car" className="field" value={c} onChange={(e) => setC(e.target.value)}>{carriers.map((x) => <option key={x.id} value={x.id}>{x.name}{x.hasApi ? "" : " (export)"}</option>)}</select></Field>
+      <Field label="Carrier" htmlFor="car"><Select id="car" className="field" value={c} onChange={(e) => setC(e.target.value)}>{carriers.map((x) => <option key={x.id} value={x.id}>{x.name}{x.hasApi ? "" : " (export)"}</option>)}</Select></Field>
       <div className="flex flex-wrap gap-2">
         {cur?.hasApi && (
           <button className="btn btn-primary btn-sm" disabled={pending || !canSend} onClick={() => start(async () => { const r = await sendOneAction(orderId, c); toast(r.ok ? "success" : "error", r.ok ? `Sent. Tracking ${r.tracking}` : r.error ?? "Failed"); router.refresh(); })}>

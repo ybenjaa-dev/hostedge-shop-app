@@ -7,6 +7,7 @@ import { useAdminLangs, LangTabs } from "./lang-tabs";
 import { useLangMetas } from "@/components/lang-context";
 import { uploadMedia } from "@/lib/media-client";
 import { MediaImageInput } from "@/features/media/image-input";
+import { ColorSwatch } from "@/components/ui/color-swatch";
 
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; children: ReactNode; htmlFor?: string }) {
   return (
@@ -64,7 +65,7 @@ export function ColorField({ label, name, value, against = "#ffffff", hint }: { 
     <div>
       <label className="label" htmlFor={`${name}-hex`}>{label}</label>
       <div className="flex items-center gap-2">
-        <input type="color" aria-label={`${label} picker`} value={ok ? v : "#000000"} onChange={(e) => setV(e.target.value)} className="size-11 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-1" />
+        <ColorSwatch label={`${label} picker`} value={ok ? v : "#000000"} onChange={setV} />
         <input id={`${name}-hex`} name={name} value={v} onChange={(e) => setV(e.target.value)} pattern="#[0-9a-fA-F]{6}" className="field num uppercase" maxLength={7} />
       </div>
       {ok && (

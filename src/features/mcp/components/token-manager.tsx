@@ -10,6 +10,7 @@ import { useToast } from "@/components/toast";
 import { createTokenAction, revokeTokenAction } from "../actions";
 import { SCOPES, SCOPE_INFO } from "../scopes";
 import type { ApiTokenInfo } from "../tokens";
+import { Select } from "@/components/ui/select";
 
 const day = (t: number | null) => (t ? new Date(t).toISOString().slice(0, 10) : "—");
 
@@ -49,7 +50,7 @@ export function TokenManager({ url, tokens, now }: { url: string; tokens: ApiTok
         }}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="label" htmlFor="t-name">Name</label><input id="t-name" name="name" required minLength={2} maxLength={60} className="field" placeholder="Claude on my laptop" /></div>
-            <div><label className="label" htmlFor="t-days">Expires</label><select id="t-days" name="days" className="field" defaultValue="90"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="365">In 1 year</option><option value="">Never</option></select></div>
+            <div><label className="label" htmlFor="t-days">Expires</label><Select id="t-days" name="days" className="field" defaultValue="90"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="365">In 1 year</option><option value="">Never</option></Select></div>
           </div>
           <fieldset className="grid gap-2 md:grid-cols-3">
             <legend className="label">What it may do</legend>
