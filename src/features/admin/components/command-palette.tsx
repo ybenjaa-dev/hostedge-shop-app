@@ -56,13 +56,13 @@ export function CommandPalette({ items, role, onClose }: { items: NavItem[]; rol
     const low = n.toLowerCase();
     if (!n) {
       recent.forEach((r) => out.push({ key: `r-${r}`, group: "recent", title: r, href: `#q:${r}`, icon: "Search" }));
-      ACTIONS.filter((a) => can(role, a.perm)).forEach((a) => out.push({ key: a.href, group: "actions", title: a.label, href: a.href, icon: a.icon }));
-      items.forEach((x) => out.push({ key: x.href, group: "pages", title: x.label, href: x.href, icon: x.icon }));
+      ACTIONS.filter((a) => can(role, a.perm)).forEach((a) => out.push({ key: `a-${a.href}`, group: "actions", title: a.label, href: a.href, icon: a.icon }));
+      items.forEach((x) => out.push({ key: `p-${x.href}`, group: "pages", title: x.label, href: x.href, icon: x.icon }));
       return out;
     }
     for (const g of ["orders", "products", "customers", "visitors"] as const) hits.filter((h) => h.group === g).forEach((h) => out.push({ key: `${g}-${h.href}`, group: g, title: h.title, sub: h.sub, href: h.href, image: h.image, badge: h.badge, right: h.right, icon: GROUP[g]!.icon }));
-    ACTIONS.filter((a) => can(role, a.perm) && a.label.toLowerCase().includes(low)).forEach((a) => out.push({ key: a.href, group: "actions", title: a.label, href: a.href, icon: a.icon }));
-    items.filter((x) => x.label.toLowerCase().includes(low)).forEach((x) => out.push({ key: x.href, group: "pages", title: x.label, href: x.href, icon: x.icon }));
+    ACTIONS.filter((a) => can(role, a.perm) && a.label.toLowerCase().includes(low)).forEach((a) => out.push({ key: `a-${a.href}`, group: "actions", title: a.label, href: a.href, icon: a.icon }));
+    items.filter((x) => x.label.toLowerCase().includes(low)).forEach((x) => out.push({ key: `p-${x.href}`, group: "pages", title: x.label, href: x.href, icon: x.icon }));
     // always offer the full result pages for the current text
     if (can(role, "orders.view")) out.push({ key: "all-o", group: "pages", title: `All orders matching “${n}”`, href: `/admin/orders?q=${encodeURIComponent(n)}`, icon: "ShoppingBag" });
     if (can(role, "products.view")) out.push({ key: "all-p", group: "pages", title: `All products matching “${n}”`, href: `/admin/products?q=${encodeURIComponent(n)}`, icon: "Package" });
