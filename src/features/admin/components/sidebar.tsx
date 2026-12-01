@@ -51,7 +51,7 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
   const active = (n: NavItem) => (n.href === "/admin" ? path === "/admin" : path.startsWith(n.href));
 
   const nav = (icons: boolean) => (
-    <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${icons ? "space-y-2 px-2" : "space-y-4 px-3"}`} aria-label="Admin">
+    <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${icons ? "space-y-2 px-2" : "space-y-4 px-3 lg:space-y-3 lg:py-2"}`} aria-label="Admin">
       {groups.map((g, gi) => (
         <div key={g}>
           {icons ? gi > 0 && <div className="mx-2 mb-2 border-t border-line" /> : <p className="mb-0.5 px-2.5 text-[10px] font-extrabold uppercase tracking-widest text-muted">{g}</p>}
@@ -61,7 +61,7 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
               const badge = n.href === "/admin/orders" && pending > 0;
               return (
                 <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} title={icons ? n.label : undefined} aria-label={icons ? n.label : undefined}
-                  className={`relative flex min-h-10 items-center gap-2.5 rounded-lg text-sm font-semibold transition lg:min-h-8 ${icons ? "justify-center px-0" : "px-2.5 py-2 lg:py-1"} ${active(n) ? "bg-brand text-brand-ink shadow-sm" : "text-ink/80 hover:bg-sunken hover:text-ink"}`}>
+                  className={`relative flex min-h-10 items-center gap-2.5 rounded-lg text-sm font-semibold transition lg:min-h-7 ${icons ? "justify-center px-0" : "px-2.5 py-2 lg:py-0.5"} ${active(n) ? "bg-brand text-brand-ink shadow-sm" : "text-ink/80 hover:bg-sunken hover:text-ink"}`}>
                   <I className="size-[1.15rem] shrink-0" />
                   {!icons && <span className="truncate">{n.label}</span>}
                   {badge && <span className={`num rounded-full text-[11px] font-extrabold leading-none ${icons ? "absolute end-1 top-1 px-1 py-0.5" : "ms-auto px-1.5 py-0.5"} ${active(n) ? "bg-brand-ink/20" : "bg-brand text-brand-ink"}`}>{pending}</span>}

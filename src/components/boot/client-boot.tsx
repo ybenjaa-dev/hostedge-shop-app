@@ -133,7 +133,12 @@ function PwaBoot({ boot, path }: { boot: Boot; path: string }) {
   const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
   useEffect(() => {
-    if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    // The worker serves build files cache-first, which is only safe when their names are content-hashed. In development
+    // they are not, so a leftover worker would keep serving old CSS: remove it instead of registering.
+    if ("serviceWorker" in navigator) {
+      if (process.env.NODE_ENV === "production") void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+      else void navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((x) => x.unregister()))).then(() => caches.keys()).then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {});
+    }
     const h = (e: Event) => { e.preventDefault(); setEv(e as BIP); };
     window.addEventListener("beforeinstallprompt", h);
     const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone;
