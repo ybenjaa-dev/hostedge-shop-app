@@ -73,9 +73,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <KpiCard label="Avg. order" value={<bdi dir="ltr">{d.orders ? f(avg) : "—"}</bdi>} delta={d.orders && d.prev.orders ? dl(avg, pAvg) : undefined} spark={d.series.map((x) => (x.orders ? Math.round(x.revenue / x.orders) : 0))} />
       </section>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2 2xl:grid-cols-4">
-        <Panel title="Orders per day"><TrendChart label="Orders per day" kind="count" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.orders, prev: d.prev.prevSeries[i]?.orders }))} /></Panel>
-        <Panel title="Revenue per day"><TrendChart label="Revenue per day" kind="money" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.revenue, prev: d.prev.prevSeries[i]?.revenue }))} /></Panel>
-        <Panel title="Top products" actions={<Link href="/admin/products" className="text-sm font-bold text-brand hover:underline">All products</Link>}>
+        <Panel title="Orders per day" className="2xl:col-span-2"><TrendChart label="Orders per day" kind="count" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.orders, prev: d.prev.prevSeries[i]?.orders }))} /></Panel>
+        <Panel title="Revenue per day" className="2xl:col-span-2"><TrendChart label="Revenue per day" kind="money" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.revenue, prev: d.prev.prevSeries[i]?.revenue }))} /></Panel>
+        <Panel className="2xl:col-span-2" title="Top products" actions={<Link href="/admin/products" className="text-sm font-bold text-brand hover:underline">All products</Link>}>
           {d.topProducts.length === 0 ? <p className="text-sm text-muted">No sales in this range.</p> : (
             <ol className="space-y-1.5">{d.topProducts.map((p, i) => (
               <li key={i} className="text-sm">
@@ -85,7 +85,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             ))}</ol>
           )}
         </Panel>
-        <Panel title="Top cities">
+        <Panel className="2xl:col-span-2" title="Top cities">
           {d.topCities.length === 0 ? <p className="text-sm text-muted">No orders in this range.</p> : <ol className="space-y-1.5">{d.topCities.map((c, i) => <li key={c.city || i} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-semibold"><span className="num me-2 text-muted">{i + 1}</span>{c.city || "Unknown"}</span><span className="num text-muted">{c.orders} · {Math.round((c.orders / Math.max(1, d.orders)) * 100)}%</span></div><div className="h-1.5 rounded-full bg-sunken" aria-hidden><div className="h-full rounded-full bg-brand" style={{ width: `${(c.orders / d.topCities[0]!.orders) * 100}%` }} /></div></li>)}</ol>}
         </Panel>
         <Panel title="Latest orders" className="lg:col-span-2 2xl:col-span-4" actions={<Link href="/admin/orders" className="text-sm font-bold text-brand hover:underline">View all</Link>}>

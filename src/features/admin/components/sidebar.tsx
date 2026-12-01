@@ -75,7 +75,7 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
   );
 
   return (
-    <div className={`min-h-dvh bg-sunken/50 lg:grid ${mini ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[13rem_minmax(0,1fr)]"}`}>
+    <div className={`min-h-dvh bg-sunken/50 lg:grid ${mini ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[14.5rem_minmax(0,1fr)]"}`}>
       <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col border-e border-line bg-surface lg:flex">
         <Link href="/admin" title={storeName} className={`display flex h-12 shrink-0 items-center border-b border-line text-base font-extrabold ${mini ? "justify-center" : "px-4"}`}>
           {mini ? <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink">{storeName.trim().charAt(0).toUpperCase()}</span> : <span className="truncate">{storeName}</span>}

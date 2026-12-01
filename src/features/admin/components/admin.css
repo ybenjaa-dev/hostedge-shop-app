@@ -5,10 +5,10 @@
    so the storefront is never matched even if this stylesheet stays loaded after navigating away.
    Phones keep roomy tap targets. */
 @media (min-width: 768px) {
-  html:has(main[data-admin]) .field { min-height: 2.25rem; padding: 0.35rem 0.65rem; font-size: 0.875rem; }
-  html:has(main[data-admin]) .btn { min-height: 2.25rem; padding: 0.4rem 0.85rem; font-size: 0.875rem; }
-  html:has(main[data-admin]) .btn-sm { min-height: 1.9rem; padding: 0.25rem 0.6rem; font-size: 0.8125rem; }
-  html:has(main[data-admin]) .label { font-size: 0.78rem; margin-bottom: 0.15rem; }
+  html:has(main[data-admin]) .field { min-height: 2.25rem; padding: 0.35rem 0.65rem; font-size: 0.9375rem; }
+  html:has(main[data-admin]) .btn { min-height: 2.25rem; padding: 0.4rem 0.85rem; font-size: 0.9375rem; }
+  html:has(main[data-admin]) .btn-sm { min-height: 1.9rem; padding: 0.25rem 0.6rem; font-size: 0.875rem; }
+  html:has(main[data-admin]) .label { font-size: 0.875rem; margin-bottom: 0.15rem; }
 
   main[data-admin] .card { border-radius: 0.65rem; }
   main[data-admin] .card.p-5, main[data-admin] .card.p-6 { padding: 0.75rem 0.9rem; }
@@ -20,7 +20,8 @@
   main[data-admin] :is(.space-y-4, .space-y-5, .space-y-6) > :not(:last-child) { margin-block-end: 0.65rem; }
   main[data-admin] :is(.grid, .flex).gap-4, main[data-admin] :is(.grid, .flex).gap-5, main[data-admin] :is(.grid, .flex).gap-6 { gap: 0.6rem; }
 
-  main[data-admin] .dt { font-size: 0.8125rem; }
+  main[data-admin] .dt { font-size: 0.9375rem; }
+  main[data-admin] .dt thead th { font-size: 0.75rem; }
   main[data-admin] .dt thead th { padding: 0.35rem 0.65rem; }
   main[data-admin] .dt tbody td { padding: 0.25rem 0.65rem; line-height: 1.2; }
   main[data-admin] .dt tbody td :is(p, span, a, div) { line-height: 1.2; }
@@ -30,15 +31,27 @@
   main[data-admin] .dt-empty { padding: 1.25rem 0.75rem; }
   main[data-admin] .filter-bar { gap: 0.5rem; padding: 0.5rem; margin-bottom: 0.6rem; border-radius: 0.65rem; }
   main[data-admin] .tabnav { margin-bottom: 0.6rem; padding: 0.2rem; border-radius: 0.65rem; }
-  main[data-admin] .tabnav :is(a, button) { padding: 0.3rem 0.7rem; font-size: 0.8125rem; }
+  main[data-admin] .tabnav :is(a, button) { padding: 0.3rem 0.7rem; font-size: 0.9375rem; }
 
   /* setup checklist, switches and language tabs */
   main[data-admin] section[aria-labelledby="setup-h"] > div:first-child { padding: 0.35rem 0.75rem; }
   main[data-admin] section[aria-labelledby="setup-h"] li { padding-block: 0.25rem; min-height: 0; }
-  main[data-admin] section[aria-labelledby="setup-h"] li a { padding: 0.3rem 0.75rem; font-size: 0.8125rem; }
-  main[data-admin] section[aria-labelledby="setup-h"] li a > span.flex-1 > span { display: inline; margin-inline-end: 0.5rem; font-size: 0.8125rem; }
+  main[data-admin] section[aria-labelledby="setup-h"] li a { padding: 0.3rem 0.75rem; font-size: 0.9rem; }
+  main[data-admin] section[aria-labelledby="setup-h"] li a > span.flex-1 > span { display: inline; margin-inline-end: 0.5rem; font-size: 0.9rem; }
   main[data-admin] section[aria-labelledby="setup-h"] li a > span:first-child { width: 1.1rem; height: 1.1rem; }
   main[data-admin] label.p-3\.5 { padding: 0.4rem 0.6rem; gap: 0.6rem; border-radius: 0.65rem; font-size: 0.875rem; }
-  main[data-admin] label.p-3\.5 .text-sm { font-size: 0.75rem; }
+  main[data-admin] label.p-3\.5 .text-sm { font-size: 0.8125rem; }
   main[data-admin] [role="tablist"][aria-label="Language"] button { padding-block: 0.15rem; }
+}
+
+/* Slightly larger type across the admin (sidebar and top bar too); spacing stays dense. */
+@media (min-width: 768px) {
+  html:has(main[data-admin]) {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.1875rem;
+    --text-xl: 1.375rem;
+  }
+  html:has(main[data-admin]) :is(.text-\[10px\], .text-\[11px\]) { font-size: 0.75rem; }
 }
