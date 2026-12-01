@@ -9,4 +9,6 @@ export const BRAND = {
   /** Which Appearance toggles this storefront's header and footer actually have. */
   header: { utilityBar: false, phone: true, searchCategories: false },
   footer: { categories: true, backToTop: false, layoutExtras: true },
+  /** Which homepage blocks this storefront has, so the editor only offers settings that change something. */
+  home: { how: true },
 };

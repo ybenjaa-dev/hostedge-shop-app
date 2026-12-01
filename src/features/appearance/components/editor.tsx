@@ -22,8 +22,9 @@ import { useAdminLangs, LangTabs } from "@/features/admin/components/lang-tabs";
 import { Select } from "@/components/ui/select";
 import { ColorSwatch } from "@/components/ui/color-swatch";
 
-const TABS = [["branding", "Branding", Palette], ["header", "Header", PanelTop], ["announcement", "Announce", Megaphone], ["hero", "Hero", ImageIcon], ["home", "Homepage", LayoutGrid], ["how", "How it works", ListOrdered], ["trust", "Trust", ShieldCheck], ["footer", "Footer", PanelBottom]] as const;
-type TabId = (typeof TABS)[number][0];
+const ALL_TABS = [["branding", "Branding", Palette], ["header", "Header", PanelTop], ["announcement", "Announce", Megaphone], ["hero", "Hero", ImageIcon], ["home", "Homepage", LayoutGrid], ["how", "How it works", ListOrdered], ["trust", "Trust", ShieldCheck], ["footer", "Footer", PanelBottom]] as const;
+const TABS = ALL_TABS.filter(([id]) => id !== "how" || BRAND.home.how);
+type TabId = (typeof ALL_TABS)[number][0];
 const SECTION_NAME: Record<HomeSection["id"], string> = { hero: "Hero slider", trust: "Trust badges", categories: "Categories", featured: "Featured products", banner: "Promo banner", bestsellers: "Best sellers", reviews: "Customer reviews" };
 const TITLED: [TitledSection, string, DictKey][] = [["categories", "Categories", "home.categories"], ["featured", "Featured products", "home.featured"], ["bestsellers", "Best sellers", "home.bestsellers"], ["reviews", "Customer reviews", "home.reviews"]];
 const SOCIALS: [keyof AppearanceState["social"], string, string][] = [["instagram", "Instagram", "https://instagram.com/…"], ["facebook", "Facebook", "https://facebook.com/…"], ["tiktok", "TikTok", "https://tiktok.com/@…"], ["snapchat", "Snapchat", "https://snapchat.com/add/…"], ["youtube", "YouTube", "https://youtube.com/@…"], ["x", "X (Twitter)", "https://x.com/…"], ["whatsappChannel", "WhatsApp channel", "https://whatsapp.com/channel/…"]];
