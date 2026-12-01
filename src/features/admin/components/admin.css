@@ -1,2 +1,15 @@
 /* The admin uses the whole window: lists, tables, boards and form fields all grow with it.
    Imported by the admin layout (not part of any storefront theme). */
+
+/* Compact density. Everything is keyed on the admin panel's <main>, so the storefront is never matched even if this
+   stylesheet stays loaded after navigating away. Phones keep full-size text and tap targets.
+   Kept in the components layer so one-off utilities (icon padding, taller buttons) still win. */
+@layer components {
+  @media (min-width: 768px) {
+    html:has(main[data-admin]) { font-size: 87.5%; }
+    html:has(main[data-admin]) .field { min-height: 2.5rem; padding: 0.45rem 0.75rem; }
+    html:has(main[data-admin]) .btn { min-height: 2.4rem; padding: 0.5rem 1rem; }
+    html:has(main[data-admin]) .btn-sm { min-height: 2.05rem; padding: 0.3rem 0.65rem; }
+    html:has(main[data-admin]) .btn-lg { min-height: 2.9rem; padding: 0.7rem 1.25rem; }
+  }
+}
