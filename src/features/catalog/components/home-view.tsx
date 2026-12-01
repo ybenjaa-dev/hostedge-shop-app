@@ -7,6 +7,7 @@ import { fileUrl } from "@/lib/storage";
 import type { DictKey, TFn } from "@/lib/dict";
 import type { Category, ProductCard as P, ReviewRow } from "../queries";
 import { ProductCard } from "./product-card";
+import { imgProps } from "@/lib/image-sizes";
 
 const ICONS: Record<TrustBadge["icon"], typeof Banknote> = { cod: Banknote, returns: RotateCcw, delivery: Truck, secure: ShieldCheck, support: Headset, quality: Gem };
 const TITLE_KEY: Record<TitledSection, DictKey> = { categories: "home.categories", featured: "home.featured", bestsellers: "home.bestsellers", reviews: "home.reviews" };
@@ -78,7 +79,7 @@ export function HomeView({ s, lang, t, data, codMode, wrap }: { s: Settings; lan
           <section key={id} className="mx-auto mt-4 max-w-[84rem]">
             <Link href={s.home.banner.href || "/shop"} className="relative block overflow-hidden border border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/5] min-h-36 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/5] min-h-36 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/70 to-transparent p-5 text-white rtl:bg-gradient-to-l md:p-10"><span className="display text-2xl md:text-4xl">{tr(s.home.banner.title, lang)}</span><span className="mt-1 max-w-md text-sm">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -147,7 +148,7 @@ function HeroBlock({ s, lang, t, cats }: { s: Settings; lang: Lang; t: TFn; cats
       <div className="scroll-snap-x flex gap-3">
         {slides.map((sl, i) => (
           <div key={i} className="relative min-h-[17rem] overflow-hidden border border-line bg-secondary md:min-h-[24rem]" aria-roledescription="slide">
-            {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
+            {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
             <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent rtl:bg-gradient-to-l" />
             <div className="relative flex min-h-[17rem] max-w-xl flex-col justify-center p-6 text-white md:min-h-[24rem] md:p-10">
               <p className="mb-2 w-fit bg-accent px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-accent-ink">{t("cod.payOnDelivery")}</p>

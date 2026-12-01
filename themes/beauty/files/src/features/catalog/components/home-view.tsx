@@ -9,6 +9,7 @@ import { ProductCard } from "@/features/catalog/components/product-card";
 import { Money } from "@/components/money";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -77,7 +78,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto max-w-7xl px-4 py-8">
             <Link href={s.home.banner.href || "/shop"} className="relative block overflow-hidden rounded-[2rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-44 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-44 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col items-center justify-center bg-[#2b1219]/35 p-6 text-center text-white"><span className="display text-3xl md:text-5xl">{tr(s.home.banner.title, lang)}</span><span className="mt-1 max-w-md text-sm md:text-base">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -161,12 +162,12 @@ function Hero({ s, lang, t, pick, cur, codMode, Arrow }: { s: Settings; lang: La
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-sunken shadow-[0_40px_70px_-40px_rgba(90,40,60,.6)]">
                 {sl.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
+                  <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
                 ) : <div className="absolute inset-0 bg-gradient-to-br from-rose/40 to-brand/30" />}
               </div>
               {i === 0 && pick && (
                 <Link href={`/p/${pick.slug}`} className="absolute -bottom-5 start-3 flex max-w-[16.5rem] items-center gap-3 rounded-[1.4rem] border border-line bg-surface/90 p-2.5 pe-4 shadow-xl backdrop-blur sm:-start-6">
-                  <span className="size-14 shrink-0 overflow-hidden rounded-2xl bg-sunken">{pick.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(pick.image)} alt="" className="size-full object-cover" />}</span>
+                  <span className="size-14 shrink-0 overflow-hidden rounded-2xl bg-sunken">{pick.image && /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(pick.image, "100vw", "full")} alt="" className="size-full object-cover" />}</span>
                   <span className="min-w-0"><span className="eyebrow block !text-[0.62rem]">{t("p.pickedFor")}</span><span className="display block truncate text-base leading-tight">{tr(pick.name, lang)}</span><Money amount={pick.minPrice} currency={cur} lang={lang} className="text-sm font-bold text-brand" />{codMode ? "" : ""}</span>
                 </Link>
               )}

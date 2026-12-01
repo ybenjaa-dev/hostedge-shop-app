@@ -7,6 +7,7 @@ import type { TFn } from "@/lib/dict";
 import { ProductCard, ProductGrid } from "@/features/catalog/components/product-card";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -102,7 +103,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="relative mt-24">
             <Link href={s.home.banner.href || "/shop"} className="nh-img block aspect-[4/5] sm:aspect-[16/7]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="absolute inset-0 size-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="absolute inset-0 size-full object-cover" />
               <span className="absolute bottom-0 start-0 max-w-md bg-bg p-6 sm:p-10"><span className="display block text-3xl sm:text-4xl">{tr(s.home.banner.title, lang)}</span><span className="mt-2 block text-sm text-muted">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -183,7 +184,7 @@ function HeroBlock({ s, lang, t, cats }: { s: Settings; lang: Lang; t: TFn; cats
             </ul>
           </div>
           <div className="nh-img order-1 aspect-[4/5] lg:order-2 lg:aspect-auto">
-            {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
+            {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
           </div>
         </div>
       ))}

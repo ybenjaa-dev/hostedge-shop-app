@@ -7,6 +7,7 @@ import type { TFn } from "@/lib/dict";
 import { ProductCard, ProductFeature } from "@/features/catalog/components/product-card";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -102,7 +103,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto mt-32 max-w-[100rem] px-6 md:px-12">
             <Link href={s.home.banner.href || "/shop"} className="group relative block overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-64 w-full object-cover transition-transform duration-[1600ms] group-hover:scale-105" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-64 w-full object-cover transition-transform duration-[1600ms] group-hover:scale-105" />
               <span className="absolute inset-0 grid place-content-center bg-black/55 p-6 text-center text-white"><span className="display text-4xl md:text-7xl">{tr(s.home.banner.title, lang)}</span><span className="caps mt-4 text-[0.66rem]">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -171,7 +172,7 @@ function Hero({ s, lang, t }: { s: Settings; lang: Lang; t: TFn }) {
       {sl.image && (
         <div className="lx-hero-art lx-fade-slow">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fileUrl(sl.image)} alt="" fetchPriority="high" />
+          <img {...imgProps(sl.image, "100vw", "full")} alt="" fetchPriority="high" />
         </div>
       )}
       <p className="eyebrow lx-rise" style={{ "--d": "0.6s" } as React.CSSProperties}>{t("lux.eyebrow")}</p>

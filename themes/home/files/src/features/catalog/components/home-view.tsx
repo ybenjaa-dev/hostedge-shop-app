@@ -7,6 +7,7 @@ import { ProductCard, ProductGrid } from "@/features/catalog/components/product-
 import { roomIcon } from "@/lib/goal-icon";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -80,7 +81,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto max-w-7xl px-4 py-8">
             <Link href={s.home.banner.href || "/shop"} className="relative block overflow-hidden rounded-3xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/60 to-transparent p-6 text-white rtl:bg-gradient-to-l md:p-12">
                 <span className="display text-2xl font-extrabold md:text-4xl">{tr(s.home.banner.title, lang)}</span>
                 <span className="mt-1 max-w-md text-sm md:text-base">{tr(s.home.banner.sub, lang)}</span>
@@ -150,7 +151,7 @@ function Hero({ s, lang, t }: { s: Awaited<ReturnType<typeof getSettings>>; lang
           <div className="relative">
             <div className="overflow-hidden rounded-[2rem] rounded-ee-[6rem] rtl:rounded-ee-[2rem] rtl:rounded-es-[6rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(sl.image)} alt="" className="aspect-[4/5] w-full object-cover md:aspect-[5/6]" loading="eager" fetchPriority="high" />
+              <img {...imgProps(sl.image, "100vw", "full")} alt="" className="aspect-[4/5] w-full object-cover md:aspect-[5/6]" loading="eager" fetchPriority="high" />
             </div>
           </div>
         )}

@@ -9,6 +9,7 @@ import { ProductCard, ProductGrid } from "@/features/catalog/components/product-
 import { Money } from "@/components/money";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -87,7 +88,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto mt-20 max-w-[80rem] px-4">
             <Link href={s.home.banner.href || "/shop"} className="relative block overflow-hidden border border-ink">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/70 to-transparent p-6 text-white rtl:bg-gradient-to-l md:p-12"><span className="display text-3xl md:text-5xl">{tr(s.home.banner.title, lang)}</span><span className="italic-serif mt-1 max-w-md">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -187,7 +188,7 @@ function Hero({ s, lang, t, lead, currency }: { s: Settings; lang: Lang; t: TFn;
           <span className="display num absolute bottom-4 start-6 text-sm text-muted sm:start-12" aria-hidden>— 1 —</span>
         </div>
         <div className="relative order-1 grid min-h-[22rem] place-items-center overflow-hidden bg-sunken px-6 py-10 md:order-2 md:min-h-[32rem]">
-          {sl?.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading="eager" fetchPriority="high" />}
+          {sl?.image && /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading="eager" fetchPriority="high" />}
           <div className="pointer-events-none absolute inset-y-0 start-0 hidden w-16 bg-gradient-to-r from-black/25 to-transparent md:block rtl:bg-gradient-to-l" aria-hidden />
           {lead && (
             <Link href={`/p/${lead.slug}`} className="relative block w-44 rotate-3 transition-transform duration-300 hover:rotate-0 sm:w-56 lg:w-64" aria-label={tr(lead.name, lang)}>

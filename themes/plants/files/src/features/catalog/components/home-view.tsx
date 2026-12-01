@@ -8,6 +8,7 @@ import { ProductCard, ProductGrid } from "@/features/catalog/components/product-
 import { Sprig, Monstera, Squiggle, Sparkle, Dots } from "@/components/botanical";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -81,7 +82,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto mt-20 max-w-[78rem] px-4">
             <Link href={s.home.banner.href || "/shop"} className="nb relative block overflow-hidden !rounded-[2.5rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-40 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-[#1f3d2b]/85 to-transparent p-6 text-white rtl:bg-gradient-to-l md:p-12"><span className="display text-3xl md:text-5xl">{tr(s.home.banner.title, lang)}</span><span className="mt-2 max-w-md">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -183,7 +184,7 @@ function HeroBlock({ s, lang, t }: { s: Settings; lang: Lang; t: TFn }) {
             <div className="relative order-1 mx-auto w-full max-w-[26rem] md:order-2 md:max-w-none">
               <Dots className="absolute -start-4 bottom-6 w-16 text-edge/50" />
               <div className="blob relative aspect-square overflow-hidden border-[3px] border-edge bg-mint shadow-[8px_8px_0_var(--edge)]">
-                {sl.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(sl.image)} alt="" className="size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} /> : <div className="grid size-full place-items-center"><Monstera className="sway w-2/3 text-[#2f8452]" /></div>}
+                {sl.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(sl.image, "100vw", "full")} alt="" className="size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} /> : <div className="grid size-full place-items-center"><Monstera className="sway w-2/3 text-[#2f8452]" /></div>}
               </div>
               <div className="floaty absolute -start-2 top-6 grid size-24 -rotate-12 place-items-center rounded-full border-2 border-edge bg-coral p-2 text-center text-[0.72rem] font-bold leading-tight text-white shadow-[3px_3px_0_var(--edge)] sm:size-28 sm:text-xs" style={{ ["--r" as string]: "-12deg" }}>{t("home.heroCare")}</div>
               <Sparkle className="floaty absolute -end-1 top-4 size-10" />

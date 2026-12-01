@@ -7,6 +7,7 @@ import type { TFn } from "@/lib/dict";
 import { ProductCard, ProductGrid } from "@/features/catalog/components/product-card";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -103,7 +104,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className={`${W} pt-14`}>
             <Link href={s.home.banner.href || "/shop"} className="tile relative block overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-44 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/6] min-h-44 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/80 to-transparent p-6 text-white rtl:bg-gradient-to-l md:p-12"><span className="display text-4xl md:text-7xl">{tr(s.home.banner.title, lang)}</span><span className="mt-2 max-w-md">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -185,7 +186,7 @@ function HeroBlock({ s, lang, t, Arrow }: { s: Settings; lang: Lang; t: TFn; Arr
               <div className="relative -mx-4 h-[22rem] sm:-mx-8 lg:mx-0 lg:h-[34rem]">
                 <div className="lime absolute inset-0 [clip-path:polygon(16%_0,100%_0,84%_100%,0_100%)] rtl:[clip-path:polygon(0_0,84%_0,100%_100%,16%_100%)]" />
                 <div className="absolute inset-[6%] [clip-path:polygon(16%_0,100%_0,84%_100%,0_100%)] rtl:[clip-path:polygon(0_0,84%_0,100%_100%,16%_100%)]" style={{ background: "repeating-linear-gradient(115deg, transparent 0 18px, rgba(0,0,0,.07) 18px 20px)" }} />
-                {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={fileUrl(sl.image)} alt="" className="drift absolute inset-0 m-auto size-[96%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,.45)]" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
+                {sl.image && /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(sl.image, "100vw", "full")} alt="" className="drift absolute inset-0 m-auto size-[96%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,.45)]" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />}
               </div>
             </div>
           </div>

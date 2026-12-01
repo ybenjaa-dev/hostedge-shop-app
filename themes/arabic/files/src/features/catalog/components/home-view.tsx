@@ -7,6 +7,7 @@ import type { TFn } from "@/lib/dict";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -82,7 +83,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto max-w-7xl px-4 py-8">
             <Link href={s.home.banner.href || "/shop"} className="frame relative block overflow-hidden rounded-[1.25rem] p-[6px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-44 w-full rounded-[1rem] object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-44 w-full rounded-[1rem] object-cover" />
               <span className="absolute inset-[6px] flex flex-col items-center justify-center rounded-[1rem] bg-navy/55 p-6 text-center text-[#f6efd9]">
                 <span className="heading text-3xl md:text-5xl">{tr(s.home.banner.title, lang)}</span>
                 <span className="mt-1 max-w-md text-sm md:text-base">{tr(s.home.banner.sub, lang)}</span>
@@ -176,7 +177,7 @@ function Hero({ s, lang, t }: { s: Settings; lang: Lang; t: TFn }) {
                 <div className="arch relative size-full overflow-hidden bg-sunken">
                   {sl.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
+                    <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
                   ) : (
                     <div className="bg-zel absolute inset-0 grid place-items-center bg-brand-soft"><span className="orn !size-24" /></div>
                   )}

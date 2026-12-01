@@ -8,6 +8,7 @@ import type { ProductCard as PC } from "@/features/catalog/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { ownerText } from "@/features/storefront/owner-settings";
 import { type HomeViewProps, homeSections, framed } from "@/features/storefront/home-studio";
+import { imgProps } from "@/lib/image-sizes";
 
 export type { HomeData, HomeWrap } from "@/features/storefront/home-studio";
 
@@ -65,7 +66,7 @@ export function HomeView({ s, lang, t: themeText, data, wrap }: HomeViewProps) {
           <section key={id} className="mx-auto max-w-[88rem] px-4 py-8 md:px-6">
             <Link href={s.home.banner.href || "/shop"} className="relative block overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(s.home.banner.image)} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-48 w-full object-cover" />
+              <img {...imgProps(s.home.banner.image, "100vw", "full")} alt={tr(s.home.banner.title, lang)} loading="lazy" className="aspect-[16/7] min-h-48 w-full object-cover" />
               <span className="absolute inset-0 flex flex-col items-start justify-end bg-gradient-to-t from-black/60 to-transparent p-6 text-white md:p-12"><span className="display text-4xl md:text-7xl">{tr(s.home.banner.title, lang)}</span><span className="mt-1 max-w-md text-sm md:text-base">{tr(s.home.banner.sub, lang)}</span></span>
             </Link>
           </section>
@@ -113,7 +114,7 @@ function Hero({ s, lang, t, Arrow }: { s: Settings; lang: Lang; t: TFn; Arrow: t
               <div className="relative aspect-[4/5] overflow-hidden bg-sunken md:aspect-auto md:h-full md:min-h-[38rem]">
                 {sl.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fileUrl(sl.image)} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
+                  <img {...imgProps(sl.image, "100vw", "full")} alt="" className="absolute inset-0 size-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} />
                 ) : null}
                 <span className="label-s absolute bottom-4 start-4 bg-bg px-3 py-1.5">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
               </div>
