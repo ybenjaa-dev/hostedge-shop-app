@@ -5,7 +5,7 @@ import { getDashboard } from "@/features/admin/dashboard-queries";
 import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/money";
 import { statusInfo } from "@/lib/status-labels";
-import { PageHeader, Panel, Badge, FilterBar, FbItem } from "@/features/admin/components/ui";
+import { PageHeader, Panel, Badge } from "@/features/admin/components/ui";
 import { TrendChart } from "@/features/admin/components/trend-chart";
 import { AttentionStrip, Delta, KpiCard, type AttentionItem } from "@/features/admin/components/dashboard-widgets";
 import { tr } from "@/lib/i18n-core";
@@ -49,19 +49,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ];
   const showAttention = items.length > 0;
   return (
-    <div className="space-y-5">
-      <PageHeader title="Dashboard" sub={`${day(from)} → ${day(to - DAY)} · ${days} day${days === 1 ? "" : "s"} (UTC)${compare ? " · vs the previous period" : ""}`} actions={<>{chip("today", "Today")}{chip("7", "7 days")}{chip("30", "30 days")}{chip("90", "90 days")}</>} />
+    <div className="space-y-3">
+      <PageHeader title="Dashboard" sub={`${day(from)} → ${day(to - DAY)} · ${days} day${days === 1 ? "" : "s"} (UTC)${compare ? " · vs the previous period" : ""}`} actions={<>
+        {chip("today", "Today")}{chip("7", "7 days")}{chip("30", "30 days")}{chip("90", "90 days")}
+        <form method="get" role="search" className="flex flex-wrap items-center gap-2">
+          <div className="w-56"><DateRangeField from={sp.from} to={sp.to} /></div>
+          <input type="hidden" name="compare" value="0" />
+          <label className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold"><input type="checkbox" name="compare" value="1" defaultChecked={compare} className="size-4 accent-[var(--brand)]" />Compare</label>
+          <button className="btn btn-primary btn-sm">Apply</button>
+        </form>
+      </>} />
       <SetupChecklist {...setup} />
       {sp.denied && <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm font-medium text-danger">Your role can’t open that page.</p>}
       {showAttention && <AttentionStrip items={items} />}
-      <FilterBar actions={<button className="btn btn-primary">Apply</button>}>
-        <FbItem wide><DateRangeField from={sp.from} to={sp.to} label="Date range" /></FbItem>
-        <div className="fb-item">
-          <input type="hidden" name="compare" value="0" />
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" name="compare" value="1" defaultChecked={compare} className="size-4 accent-[var(--brand)]" />Compare with previous period</label>
-        </div>
-      </FilterBar>
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Key figures" className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
         <KpiCard label="Orders today" value={d.today} sub={`${d.pendingConfirm} waiting for confirmation`} href="/admin/orders" />
         <KpiCard label="Orders" value={d.orders} delta={dl(d.orders, d.prev.orders)} spark={d.series.map((x) => x.orders)} sub={compare ? `${d.prev.orders} before` : undefined} />
         <KpiCard label="Revenue" value={<bdi dir="ltr">{f(d.revenue)}</bdi>} delta={dl(d.revenue, d.prev.revenue)} spark={d.series.map((x) => x.revenue)} sub="excl. cancelled / refunded" />
@@ -71,12 +72,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <KpiCard label="Return rate" value={`${d.returnRate}%`} tone={d.returnRate > 15 ? "danger" : undefined} delta={dl(d.returnRate, d.prev.returnRate, "points", "down")} sub="returned / shipped" />
         <KpiCard label="Avg. order" value={<bdi dir="ltr">{d.orders ? f(avg) : "—"}</bdi>} delta={d.orders && d.prev.orders ? dl(avg, pAvg) : undefined} spark={d.series.map((x) => (x.orders ? Math.round(x.revenue / x.orders) : 0))} />
       </section>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2 2xl:grid-cols-4">
         <Panel title="Orders per day"><TrendChart label="Orders per day" kind="count" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.orders, prev: d.prev.prevSeries[i]?.orders }))} /></Panel>
         <Panel title="Revenue per day"><TrendChart label="Revenue per day" kind="money" currency={cur} compare={compare} data={d.series.map((x, i) => ({ label: x.day, value: x.revenue, prev: d.prev.prevSeries[i]?.revenue }))} /></Panel>
         <Panel title="Top products" actions={<Link href="/admin/products" className="text-sm font-bold text-brand hover:underline">All products</Link>}>
           {d.topProducts.length === 0 ? <p className="text-sm text-muted">No sales in this range.</p> : (
-            <ol className="space-y-3">{d.topProducts.map((p, i) => (
+            <ol className="space-y-1.5">{d.topProducts.map((p, i) => (
               <li key={i} className="text-sm">
                 <div className="mb-1 flex items-baseline justify-between gap-3"><span className="min-w-0 truncate font-semibold"><span className="num me-2 text-muted">{i + 1}</span>{tr(p.name, "en")}</span><span className="num shrink-0 text-muted">{p.qty} sold · <bdi dir="ltr">{f(p.revenue)}</bdi></span></div>
                 <div className="h-1.5 rounded-full bg-sunken" aria-hidden><div className="h-full rounded-full bg-brand" style={{ width: `${(p.qty / d.topProducts[0]!.qty) * 100}%` }} /></div>
@@ -85,10 +86,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </Panel>
         <Panel title="Top cities">
-          {d.topCities.length === 0 ? <p className="text-sm text-muted">No orders in this range.</p> : <ol className="space-y-3">{d.topCities.map((c, i) => <li key={c.city || i} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-semibold"><span className="num me-2 text-muted">{i + 1}</span>{c.city || "Unknown"}</span><span className="num text-muted">{c.orders} · {Math.round((c.orders / Math.max(1, d.orders)) * 100)}%</span></div><div className="h-1.5 rounded-full bg-sunken" aria-hidden><div className="h-full rounded-full bg-brand" style={{ width: `${(c.orders / d.topCities[0]!.orders) * 100}%` }} /></div></li>)}</ol>}
+          {d.topCities.length === 0 ? <p className="text-sm text-muted">No orders in this range.</p> : <ol className="space-y-1.5">{d.topCities.map((c, i) => <li key={c.city || i} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-semibold"><span className="num me-2 text-muted">{i + 1}</span>{c.city || "Unknown"}</span><span className="num text-muted">{c.orders} · {Math.round((c.orders / Math.max(1, d.orders)) * 100)}%</span></div><div className="h-1.5 rounded-full bg-sunken" aria-hidden><div className="h-full rounded-full bg-brand" style={{ width: `${(c.orders / d.topCities[0]!.orders) * 100}%` }} /></div></li>)}</ol>}
         </Panel>
-        <Panel title="Latest orders" className="lg:col-span-2" actions={<Link href="/admin/orders" className="text-sm font-bold text-brand hover:underline">View all</Link>}>
-          {d.recent.length === 0 ? <p className="text-sm text-muted">No orders yet. Share your store link to get started.</p> : <ul className="divide-y divide-line">{d.recent.map((o) => { const i = statusInfo(s, o.status, "en"); return <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm"><Link href={`/admin/orders/${o.id}`} className="num font-extrabold text-brand hover:underline">#{o.number}</Link><span className="min-w-0 flex-1 truncate">{o.name}</span><span className="num hidden text-xs text-muted sm:inline">{new Date(o.createdAt).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })}</span><Badge color={i.color}>{i.label}</Badge><bdi dir="ltr" className="num w-24 text-end font-bold">{f(o.total)}</bdi></li>; })}</ul>}
+        <Panel title="Latest orders" className="lg:col-span-2 2xl:col-span-4" actions={<Link href="/admin/orders" className="text-sm font-bold text-brand hover:underline">View all</Link>}>
+          {d.recent.length === 0 ? <p className="text-sm text-muted">No orders yet. Share your store link to get started.</p> : <ul className="divide-y divide-line">{d.recent.map((o) => { const i = statusInfo(s, o.status, "en"); return <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1 text-sm"><Link href={`/admin/orders/${o.id}`} className="num font-extrabold text-brand hover:underline">#{o.number}</Link><span className="min-w-0 flex-1 truncate">{o.name}</span><span className="num hidden text-xs text-muted sm:inline">{new Date(o.createdAt).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })}</span><Badge color={i.color}>{i.label}</Badge><bdi dir="ltr" className="num w-24 text-end font-bold">{f(o.total)}</bdi></li>; })}</ul>}
         </Panel>
       </div>
     </div>
