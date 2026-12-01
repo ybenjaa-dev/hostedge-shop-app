@@ -54,14 +54,14 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
     <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${icons ? "space-y-2 px-2" : "space-y-4 px-3"}`} aria-label="Admin">
       {groups.map((g, gi) => (
         <div key={g}>
-          {icons ? gi > 0 && <div className="mx-2 mb-2 border-t border-line" /> : <p className="mb-1 px-3 text-[11px] font-extrabold uppercase tracking-widest text-muted">{g}</p>}
-          <div className="space-y-0.5">
+          {icons ? gi > 0 && <div className="mx-2 mb-2 border-t border-line" /> : <p className="mb-0.5 px-2.5 text-[10px] font-extrabold uppercase tracking-widest text-muted">{g}</p>}
+          <div className="space-y-0.5 lg:space-y-0">
             {items.filter((i) => i.group === g).map((n) => {
               const I = icon(n.icon);
               const badge = n.href === "/admin/orders" && pending > 0;
               return (
                 <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} title={icons ? n.label : undefined} aria-label={icons ? n.label : undefined}
-                  className={`relative flex min-h-10 items-center gap-3 rounded-lg text-sm font-semibold transition ${icons ? "justify-center px-0" : "px-3 py-2"} ${active(n) ? "bg-brand text-brand-ink shadow-sm" : "text-ink/80 hover:bg-sunken hover:text-ink"}`}>
+                  className={`relative flex min-h-10 items-center gap-2.5 rounded-lg text-sm font-semibold transition lg:min-h-8 ${icons ? "justify-center px-0" : "px-2.5 py-2 lg:py-1"} ${active(n) ? "bg-brand text-brand-ink shadow-sm" : "text-ink/80 hover:bg-sunken hover:text-ink"}`}>
                   <I className="size-[1.15rem] shrink-0" />
                   {!icons && <span className="truncate">{n.label}</span>}
                   {badge && <span className={`num rounded-full text-[11px] font-extrabold leading-none ${icons ? "absolute end-1 top-1 px-1 py-0.5" : "ms-auto px-1.5 py-0.5"} ${active(n) ? "bg-brand-ink/20" : "bg-brand text-brand-ink"}`}>{pending}</span>}
@@ -75,9 +75,9 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
   );
 
   return (
-    <div className={`min-h-dvh bg-sunken/50 lg:grid ${mini ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]" : "lg:grid-cols-[15.5rem_minmax(0,1fr)]"}`}>
+    <div className={`min-h-dvh bg-sunken/50 lg:grid ${mini ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[13rem_minmax(0,1fr)]"}`}>
       <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col border-e border-line bg-surface lg:flex">
-        <Link href="/admin" title={storeName} className={`display flex h-16 shrink-0 items-center border-b border-line text-lg font-extrabold ${mini ? "justify-center" : "px-6"}`}>
+        <Link href="/admin" title={storeName} className={`display flex h-12 shrink-0 items-center border-b border-line text-base font-extrabold ${mini ? "justify-center" : "px-4"}`}>
           {mini ? <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink">{storeName.trim().charAt(0).toUpperCase()}</span> : <span className="truncate">{storeName}</span>}
           {mini && <span className="sr-only">{storeName}</span>}
         </Link>
@@ -99,7 +99,7 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
         </div>
       )}
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/90 px-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface/90 px-3 backdrop-blur lg:h-12 sm:px-4">
           <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Icons.Menu className="size-5" /></button>
           <Breadcrumbs items={items} />
           <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
@@ -111,7 +111,7 @@ export function AdminChrome({ role, userName, email, avatar, storeName, logout, 
             <ProfileMenu userName={userName} email={email} avatar={avatar} role={role} logout={logout} />
           </div>
         </header>
-        <main data-admin className="w-full min-w-0 p-4 sm:p-6 2xl:px-8">{children}</main>
+        <main data-admin className="w-full min-w-0 p-3 sm:p-4">{children}</main>
       </div>
       {cmd && <CommandPalette items={items} role={role} onClose={() => setCmd(false)} />}
     </div>

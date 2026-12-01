@@ -53,7 +53,7 @@ export function OrdersTable({ rows, labels, colors, carriers, bulkCarrier, statu
   return (
     <div>
       {sel.size > 0 && (
-        <div className="sticky top-16 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand bg-brand-soft p-3 shadow-lg" role="toolbar" aria-label="Bulk actions">
+        <div className="sticky top-14 lg:top-12 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand bg-brand-soft p-3 shadow-lg" role="toolbar" aria-label="Bulk actions">
           <span className="text-sm font-bold">{sel.size} selected</span>
           {statuses.includes("confirmed") && <button className="btn btn-primary btn-sm" disabled={pending} onClick={() => bulk("confirmed")}><CheckCircle2 className="size-4" />Confirm</button>}
           <button className="btn btn-outline btn-sm" disabled={pending} onClick={() => { setTo(bulkStatuses.includes("confirmed") ? "confirmed" : bulkStatuses[0] ?? ""); setNote(""); setModal(true); }}><RefreshCw className="size-4" />Change status…</button>
